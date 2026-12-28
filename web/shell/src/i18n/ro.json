@@ -1,0 +1,14 @@
+{
+  "nav": { "inventory": "Inventar" },
+  "language": "Limbă",
+  "loading": "Se încarcă…",
+  "pageNotFound": {
+    "title": "Pagină negăsită",
+    "message": "Pagina nu a fost găsită."
+  },
+  "unavailable": {
+    "title": "Secțiunea nu este disponibilă",
+    "message": "Nu a putut fi încărcată acum. Restul aplicației funcționează în continuare.",
+    "retry": "Încearcă din nou"
+  }
+}

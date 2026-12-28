@@ -1,0 +1,51 @@
+<div *transloco="let t; prefix: 'inventory'" class="page">
+  <a routerLink="/inventory" [queryParams]="{ tab: 'accessories' }" class="back-link">
+    <svg appIcon="chevronBack"></svg> {{ t('accessories') }}
+  </a>
+
+  <form class="card form" [formRoot]="form">
+    <h1>{{ t('accessoryForm.title') }}</h1>
+    <div class="field">
+      <label for="name">{{ t('accessoryForm.name') }}</label>
+      <input
+        id="name"
+        class="input"
+        [formField]="form.name"
+        [placeholder]="t('accessoryForm.namePlaceholder')"
+        [attr.aria-invalid]="form.name().touched() && form.name().invalid()"
+        aria-describedby="name-error"
+      />
+      <span id="name-error" class="error" aria-live="polite">
+        @if (form.name().touched() && form.name().invalid()) {
+          {{ t('accessoryForm.nameRequired') }}
+        }
+      </span>
+    </div>
+    <label class="field">
+      {{ t('accessoryForm.category') }}
+      <input class="input" [formField]="form.category" />
+    </label>
+    <div class="field">
+      <label for="stock">{{ t('accessoryForm.quantity') }}</label>
+      <input
+        id="stock"
+        type="number"
+        step="1"
+        class="input"
+        [formField]="form.stock"
+        [attr.aria-invalid]="form.stock().touched() && form.stock().invalid()"
+        aria-describedby="stock-error"
+      />
+      <span id="stock-error" class="error" aria-live="polite">
+        @if (form.stock().touched() && form.stock().invalid()) {
+          {{ t('accessoryForm.quantityInvalid') }}
+        }
+      </span>
+    </div>
+    <label class="field">
+      {{ t('accessoryForm.platform') }}
+      <input class="input" [formField]="form.compatibleWith" />
+    </label>
+    <button type="submit" class="button">{{ t('accessoryForm.save') }}</button>
+  </form>
+</div>

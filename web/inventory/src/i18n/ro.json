@@ -1,0 +1,159 @@
+{
+  "titles": {
+    "dashboard": "Inventar",
+    "tool": "Detalii unealtă",
+    "accessory": "Detalii accesoriu",
+    "addTool": "Adaugă unealtă",
+    "addAccessory": "Adaugă accesoriu"
+  },
+  "tools": "Unelte",
+  "accessories": "Accesorii",
+  "accessory": "Accesoriu",
+  "tool": "Unealtă",
+  "notSet": "Nespecificat",
+  "close": "Închide",
+  "cancel": "Anulează",
+  "back": "Înapoi la inventar",
+  "partNumber": "Cod produs: {{code}}",
+  "dashboard": {
+    "warrantyAlert": {
+      "one": "Garanția pentru {{tool}} expiră într-o zi!",
+      "few": "Garanția pentru {{tool}} expiră în {{count}} zile!",
+      "other": "Garanția pentru {{tool}} expiră în {{count}} de zile!"
+    },
+    "whatsNew": "Noutăți",
+    "myInventory": "Inventarul meu",
+    "addTool": "Adaugă unealtă",
+    "addAccessory": "Adaugă accesoriu",
+    "toolsTab": "Unelte ({{count}})",
+    "accessoriesTab": "Accesorii ({{count}})",
+    "search": "Caută în inventar",
+    "searchTools": "Caută o unealtă...",
+    "searchAccessories": "Caută un accesoriu...",
+    "filters": "Filtre",
+    "activeFilters": "Filtre ({{count}})",
+    "noTools": "Nicio unealtă nu corespunde căutării și filtrelor alese.",
+    "noAccessories": "Niciun accesoriu nu corespunde căutării și filtrelor alese.",
+    "resetFilters": "Resetează filtrele",
+    "fits": "Compatibil cu: {{value}}"
+  },
+  "filter": {
+    "tools": "Filtrează uneltele",
+    "accessories": "Filtrează accesoriile",
+    "brand": "Marcă",
+    "category": "Categorie",
+    "battery": "Platformă acumulatori",
+    "all": "Toate",
+    "reset": "Resetează tot",
+    "showTools": {
+      "one": "Arată {{count}} unealtă",
+      "few": "Arată {{count}} unelte",
+      "other": "Arată {{count}} de unelte"
+    },
+    "showAccessories": {
+      "one": "Arată {{count}} accesoriu",
+      "few": "Arată {{count}} accesorii",
+      "other": "Arată {{count}} de accesorii"
+    }
+  },
+  "stock": {
+    "low": "Stoc redus: {{count}}",
+    "inStock": "În stoc: {{count}}",
+    "title": "Gestionare stoc",
+    "minimum": {
+      "one": "Stoc minim: {{count}} bucată",
+      "few": "Stoc minim: {{count}} bucăți",
+      "other": "Stoc minim: {{count}} de bucăți"
+    },
+    "unitsInShop": {
+      "one": "bucată în atelier",
+      "few": "bucăți în atelier",
+      "other": "de bucăți în atelier"
+    },
+    "removeOne": "Scade o bucată",
+    "addOne": "Adaugă o bucată",
+    "reorder": {
+      "one": "Trebuie comandat (+{{count}} bucată)",
+      "few": "Trebuie comandat (+{{count}} bucăți)",
+      "other": "Trebuie comandat (+{{count}} de bucăți)"
+    },
+    "restock": {
+      "one": "Completează stocul (+{{count}} bucată)",
+      "few": "Completează stocul (+{{count}} bucăți)",
+      "other": "Completează stocul (+{{count}} de bucăți)"
+    },
+    "confirmTitle": "Completare stoc",
+    "confirmMessage": {
+      "one": "Comanzi din nou {{name}}? Se adaugă {{count}} bucată în stoc.",
+      "few": "Comanzi din nou {{name}}? Se adaugă {{count}} bucăți în stoc.",
+      "other": "Comanzi din nou {{name}}? Se adaugă {{count}} de bucăți în stoc."
+    },
+    "confirm": "Comandă"
+  },
+  "accessoryDetails": {
+    "code": "Cod produs / SKU",
+    "category": "Categorie",
+    "price": "Preț recomandat",
+    "compatibility": "Compatibilitate",
+    "matchingTools": "Unelte compatibile din inventarul tău",
+    "notFound": "Accesoriul nu a fost găsit"
+  },
+  "toolDetails": {
+    "notFound": "Unealta nu a fost găsită",
+    "model": "Model: {{code}}",
+    "serialNumber": "Serie: {{number}}",
+    "status": { "inUse": "În folosință" },
+    "overview": "Prezentare și specificații",
+    "history": "Istoric",
+    "warrantyAndPurchase": "Garanție și achiziție",
+    "purchaseDate": "Data cumpărării",
+    "warrantyPeriod": "Perioada de garanție",
+    "months": {
+      "one": "{{count}} lună",
+      "few": "{{count}} luni",
+      "other": "{{count}} de luni"
+    },
+    "manual": "Vezi manualul de utilizare",
+    "assignment": "Unde se află acum",
+    "team": "Echipă",
+    "jobSite": "Șantier",
+    "lastActivity": "Ultima utilizare",
+    "compatibleAccessories": "Accesorii compatibile ({{count}})",
+    "logs": "Activitate și revizii",
+    "noActivity": "Nu există încă nicio activitate înregistrată."
+  },
+  "toolForm": {
+    "title": "Adaugă o unealtă nouă",
+    "code": "Cod de bare / Cod model",
+    "codePlaceholder": "Scrie codul...",
+    "scan": "Scanează",
+    "lookingUp": "Se caută informațiile despre unealtă…",
+    "lookupFailed": "Informațiile despre unealtă nu au fost găsite. Completează câmpurile manual.",
+    "name": "Numele uneltei *",
+    "namePlaceholder": "ex. Mașină de găurit",
+    "nameRequired": "Scrie numele uneltei.",
+    "brand": "Marcă",
+    "brandPlaceholder": "ex. DeWalt, Milwaukee, Makita",
+    "category": "Categorie",
+    "categoryPlaceholder": "ex. Scule electrice",
+    "battery": "Platformă acumulatori (opțional)",
+    "batteryPlaceholder": "ex. 20V MAX, M18, 18V LXT",
+    "save": "Salvează unealta"
+  },
+  "accessoryForm": {
+    "title": "Adaugă un accesoriu nou",
+    "name": "Numele accesoriului *",
+    "namePlaceholder": "ex. Acumulator Li-Ion 5.0Ah",
+    "nameRequired": "Scrie numele accesoriului.",
+    "category": "Categorie",
+    "quantity": "Cantitate",
+    "quantityInvalid": "Scrie un număr întreg, 0 sau mai mare.",
+    "platform": "Platformă compatibilă",
+    "save": "Salvează accesoriul"
+  },
+  "scanner": {
+    "title": "Scanează codul de bare",
+    "hint": "Îndreaptă camera spre codul de bare",
+    "cameraError": "Camera nu poate fi folosită. Permite accesul la cameră sau scrie codul manual."
+  }
+}

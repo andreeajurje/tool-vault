@@ -1,0 +1,72 @@
+<div *transloco="let t; prefix: 'inventory'" class="page">
+  <a routerLink="/inventory" class="back-link">
+    <svg appIcon="chevronBack"></svg> {{ t('tools') }}
+  </a>
+
+  <form class="card form" [formRoot]="form">
+    <h1>{{ t('toolForm.title') }}</h1>
+
+    <div class="code-row">
+      <label class="field">
+        {{ t('toolForm.code') }}
+        <input
+          class="input"
+          [formField]="form.code"
+          [placeholder]="t('toolForm.codePlaceholder')"
+        />
+      </label>
+      <button type="button" class="button" (click)="isScannerOpen.set(true)">
+        <svg appIcon="barcode" [size]="20"></svg>
+        {{ t('toolForm.scan') }}
+      </button>
+    </div>
+    @if (lookup() !== 'idle') {
+      <p role="status" class="muted">
+        {{ t(lookup() === 'loading' ? 'toolForm.lookingUp' : 'toolForm.lookupFailed') }}
+      </p>
+    }
+
+    <div class="field">
+      <label for="name">{{ t('toolForm.name') }}</label>
+      <input
+        id="name"
+        class="input"
+        [formField]="form.name"
+        [placeholder]="t('toolForm.namePlaceholder')"
+        [attr.aria-invalid]="form.name().touched() && form.name().invalid()"
+        aria-describedby="name-error"
+      />
+      <span id="name-error" class="error" aria-live="polite">
+        @if (form.name().touched() && form.name().invalid()) {
+          {{ t('toolForm.nameRequired') }}
+        }
+      </span>
+    </div>
+    <label class="field">
+      {{ t('toolForm.brand') }}
+      <input class="input" [formField]="form.brand" [placeholder]="t('toolForm.brandPlaceholder')" />
+    </label>
+    <label class="field">
+      {{ t('toolForm.category') }}
+      <input
+        class="input"
+        [formField]="form.category"
+        [placeholder]="t('toolForm.categoryPlaceholder')"
+      />
+    </label>
+    <label class="field">
+      {{ t('toolForm.battery') }}
+      <input
+        class="input"
+        [formField]="form.batteryPlatform"
+        [placeholder]="t('toolForm.batteryPlaceholder')"
+      />
+    </label>
+
+    <button type="submit" class="button">{{ t('toolForm.save') }}</button>
+  </form>
+
+  @if (isScannerOpen()) {
+    <app-barcode-scanner-dialog (closed)="isScannerOpen.set(false)" (scanned)="lookUp($event)" />
+  }
+</div>
