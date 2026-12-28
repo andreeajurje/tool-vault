@@ -1,0 +1,150 @@
+{
+  "titles": {
+    "dashboard": "Inventory",
+    "tool": "Tool details",
+    "accessory": "Accessory details",
+    "addTool": "Add tool",
+    "addAccessory": "Add accessory"
+  },
+  "tools": "Tools",
+  "accessories": "Accessories",
+  "accessory": "Accessory",
+  "tool": "Tool",
+  "notSet": "Not set",
+  "close": "Close",
+  "cancel": "Cancel",
+  "back": "Back to inventory",
+  "partNumber": "Part #: {{code}}",
+  "dashboard": {
+    "warrantyAlert": {
+      "one": "{{tool}} warranty expires in {{count}} day!",
+      "other": "{{tool}} warranty expires in {{count}} days!"
+    },
+    "whatsNew": "What's New",
+    "myInventory": "My Inventory",
+    "addTool": "Add tool",
+    "addAccessory": "Add accessory",
+    "toolsTab": "Tools ({{count}})",
+    "accessoriesTab": "Accessories ({{count}})",
+    "search": "Search inventory",
+    "searchTools": "Search tools, model codes...",
+    "searchAccessories": "Search accessories, part #s...",
+    "filters": "Filters",
+    "activeFilters": "Filters ({{count}})",
+    "noTools": "No tools match your current search and filters.",
+    "noAccessories": "No accessories match your current search and filters.",
+    "resetFilters": "Reset filters",
+    "fits": "Fits: {{value}}"
+  },
+  "filter": {
+    "tools": "Filter tools",
+    "accessories": "Filter accessories",
+    "brand": "Brand",
+    "category": "Category",
+    "battery": "Battery platform",
+    "all": "All",
+    "reset": "Reset all",
+    "showTools": {
+      "one": "Show {{count}} tool",
+      "other": "Show {{count}} tools"
+    },
+    "showAccessories": {
+      "one": "Show {{count}} accessory",
+      "other": "Show {{count}} accessories"
+    }
+  },
+  "stock": {
+    "low": "Low: {{count}} left",
+    "inStock": "In Stock: {{count}}",
+    "title": "Stock Management",
+    "minimum": {
+      "one": "Min threshold: {{count}} unit",
+      "other": "Min threshold: {{count}} units"
+    },
+    "unitsInShop": {
+      "one": "unit in shop",
+      "other": "units in shop"
+    },
+    "removeOne": "Remove one",
+    "addOne": "Add one",
+    "reorder": {
+      "one": "Reorder needed (+{{count}} unit)",
+      "other": "Reorder needed (+{{count}} units)"
+    },
+    "restock": {
+      "one": "Quick restock (+{{count}} unit)",
+      "other": "Quick restock (+{{count}} units)"
+    },
+    "confirmTitle": "Restock",
+    "confirmMessage": {
+      "one": "Reorder {{name}}? This adds {{count}} unit to stock.",
+      "other": "Reorder {{name}}? This adds {{count}} units to stock."
+    },
+    "confirm": "Reorder"
+  },
+  "accessoryDetails": {
+    "code": "Part # / SKU",
+    "category": "Category",
+    "price": "MSRP price",
+    "compatibility": "Fits & Compatible With",
+    "matchingTools": "Matching tools in your inventory",
+    "notFound": "Accessory not found"
+  },
+  "toolDetails": {
+    "notFound": "Tool not found",
+    "model": "Model: {{code}}",
+    "serialNumber": "S/N: {{number}}",
+    "status": { "inUse": "In Use" },
+    "overview": "Overview & Specs",
+    "history": "History Timeline",
+    "warrantyAndPurchase": "Warranty & Purchase",
+    "purchaseDate": "Purchase date",
+    "warrantyPeriod": "Warranty period",
+    "months": {
+      "one": "{{count}} month",
+      "other": "{{count}} months"
+    },
+    "manual": "View digital user manual",
+    "assignment": "Current Assignment",
+    "team": "Assigned team",
+    "jobSite": "Current job site",
+    "lastActivity": "Last activity",
+    "compatibleAccessories": "Compatible Accessories ({{count}})",
+    "logs": "Activity & Service Logs",
+    "noActivity": "No activity recorded yet."
+  },
+  "toolForm": {
+    "title": "Add New Tool",
+    "code": "Barcode / Model code",
+    "codePlaceholder": "Scan or enter code...",
+    "scan": "Scan",
+    "lookingUp": "Fetching tool information…",
+    "lookupFailed": "Could not find the tool information. Fill in the fields yourself.",
+    "name": "Tool name *",
+    "namePlaceholder": "e.g. Cordless Drill",
+    "nameRequired": "Enter the tool name.",
+    "brand": "Brand",
+    "brandPlaceholder": "e.g. DeWalt, Milwaukee, Makita",
+    "category": "Category",
+    "categoryPlaceholder": "e.g. Power Tools, Hand Tools",
+    "battery": "Battery platform (optional)",
+    "batteryPlaceholder": "e.g. 20V MAX, M18, 18V LXT",
+    "save": "Save tool"
+  },
+  "accessoryForm": {
+    "title": "Add New Accessory",
+    "name": "Accessory name *",
+    "namePlaceholder": "e.g. 5.0Ah Lithium-Ion Battery",
+    "nameRequired": "Enter the accessory name.",
+    "category": "Category",
+    "quantity": "Quantity",
+    "quantityInvalid": "Enter a whole number, 0 or more.",
+    "platform": "Compatible platform",
+    "save": "Save accessory"
+  },
+  "scanner": {
+    "title": "Scan barcode",
+    "hint": "Point the camera at the barcode",
+    "cameraError": "Could not use the camera. Allow camera access or type the code instead."
+  }
+}

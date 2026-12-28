@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; prefix: 'inventory'">
+  @if (tool(); as tool) {
+    <div class="page">
+      <a routerLink="/inventory" class="back-link">
+        <svg appIcon="chevronBack"></svg> {{ t('tools') }}
+      </a>
+
+      <section class="card">
+        <app-item-image [src]="tool.image" class="hero" />
+        <div class="badges">
+          <span class="brand-badge" [attr.data-brand]="tool.brand">{{ nameOf(tool.brand) }}</span>
+          @if (details(); as details) {
+            <span class="status">{{ t('toolDetails.status.' + details.status) }}</span>
+          }
+        </div>
+        <h1 class="title">{{ tool.name }}</h1>
+        <p class="muted">
+          @if (tool.code) {
+            {{ t('toolDetails.model', { code: tool.code }) }}
+          }
+          @if (details(); as details) {
+            @if (tool.code) {
+              •
+            }
+            {{ t('toolDetails.serialNumber', { number: details.serialNumber }) }}
+          }
+        </p>
+        @if (tool.description) {
+          <p class="description">{{ tool.description }}</p>
+        }
+      </section>
+
+      <div class="tabs">
+        <button type="button" [attr.aria-pressed]="tab() === 'overview'" (click)="tab.set('overview')">
+          {{ t('toolDetails.overview') }}
+        </button>
+        <button type="button" [attr.aria-pressed]="tab() === 'history'" (click)="tab.set('history')">
+          {{ t('toolDetails.history') }}
+        </button>
+      </div>
+
+      @if (tab() === 'overview') {
+        <section class="card">
+          <h2 class="card-title">{{ t('toolDetails.warrantyAndPurchase') }}</h2>
+          <dl class="stats">
+            <div>
+              <svg appIcon="calendar" [size]="20" style="color: #2563eb"></svg>
+              <dt>{{ t('toolDetails.purchaseDate') }}</dt>
+              <dd>{{ details() ? language.date(details()!.purchaseDate) : t('notSet') }}</dd>
+            </div>
+            <div>
+              <svg appIcon="shield" [size]="20" style="color: #16a34a"></svg>
+              <dt>{{ t('toolDetails.warrantyPeriod') }}</dt>
+              <dd>
+                @if (tool.warrantyMonths; as count) {
+                  {{ t(language.plural('toolDetails.months', count), { count }) }}
+                } @else {
+                  {{ t('notSet') }}
+                }
+              </dd>
+            </div>
+          </dl>
+          @if (tool.manualUrl) {
+            <a [href]="tool.manualUrl" target="_blank" rel="noreferrer" class="manual">
+              <svg appIcon="document" [size]="20"></svg>
+              {{ t('toolDetails.manual') }}
+              <svg appIcon="open"></svg>
+            </a>
+          }
+        </section>
+
+        @if (details(); as details) {
+          <section class="card">
+            <h2 class="card-title">{{ t('toolDetails.assignment') }}</h2>
+            <dl class="info">
+              <div>
+                <svg appIcon="people" [size]="20"></svg>
+                <dt>{{ t('toolDetails.team') }}</dt>
+                <dd>{{ details.assignedTeam[language.current()] }}</dd>
+              </div>
+              <div>
+                <svg appIcon="location" [size]="20"></svg>
+                <dt>{{ t('toolDetails.jobSite') }}</dt>
+                <dd>{{ details.currentJobSite[language.current()] }}</dd>
+              </div>
+              <div>
+                <svg appIcon="time" [size]="20"></svg>
+                <dt>{{ t('toolDetails.lastActivity') }}</dt>
+                <dd>{{ language.hoursAgo(details.lastUsedHoursAgo) }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
+
+        @if (tool.compatibleAccessories; as accessories) {
+          @if (accessories.length > 0) {
+            <section class="card">
+              <h2 class="card-title">
+                {{ t('toolDetails.compatibleAccessories', { count: accessories.length }) }}
+              </h2>
+              <ul class="rows">
+                @for (item of accessories; track item.id) {
+                  <li class="row">
+                    <svg appIcon="chip" [size]="20"></svg>
+                    <span>
+                      <strong>{{ item.name }}</strong>
+                      <span class="muted">{{ t('partNumber', { code: item.code }) }}</span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      } @else {
+        <section class="card">
+          <h2 class="card-title">{{ t('toolDetails.logs') }}</h2>
+          @if (details(); as details) {
+            <ol class="timeline">
+              @for (entry of details.history; track entry.id) {
+                <li>
+                  <span class="dot">
+                    <svg [appIcon]="historyIcons[entry.type]" [size]="12"></svg>
+                  </span>
+                  <div>
+                    <span class="muted">{{ language.date(entry.date) }}</span>
+                    <strong>{{ entry.title[language.current()] }}</strong>
+                    <span>{{ entry.subtitle[language.current()] }}</span>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted">{{ t('toolDetails.noActivity') }}</p>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <app-item-not-found [message]="t('toolDetails.notFound')" />
+  }
+</ng-container>

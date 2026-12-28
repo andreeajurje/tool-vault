@@ -1,0 +1,14 @@
+{
+  "nav": { "inventory": "Inventory" },
+  "language": "Language",
+  "loading": "Loading…",
+  "pageNotFound": {
+    "title": "Page not found",
+    "message": "Page not found."
+  },
+  "unavailable": {
+    "title": "This section is unavailable",
+    "message": "It couldn't be loaded right now. The rest of the app still works.",
+    "retry": "Try again"
+  }
+}

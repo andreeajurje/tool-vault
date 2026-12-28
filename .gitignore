@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# secrets and local env files
+.env
+.env*.local
+*.pem
+*.key
+*.p12
+
+# logs
+*.log
+
+# macOS
+.DS_Store
+
+# Angular build cache
+.angular/

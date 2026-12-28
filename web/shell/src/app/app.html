@@ -1,0 +1,20 @@
+<ng-container *transloco="let t">
+  <header class="header">
+    <div class="header-inner">
+      <a routerLink="/" class="logo">Tool Vault</a>
+      <nav class="nav">
+        <a routerLink="/inventory" routerLinkActive ariaCurrentWhenActive="page">
+          {{ t('nav.inventory') }}
+        </a>
+      </nav>
+      <app-language-switch />
+    </div>
+  </header>
+
+  <main class="main">
+    @if (isStarting()) {
+      <p>{{ t('loading') }}</p>
+    }
+    <router-outlet />
+  </main>
+</ng-container>

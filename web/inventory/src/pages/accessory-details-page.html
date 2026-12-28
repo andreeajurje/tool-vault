@@ -1,0 +1,122 @@
+<ng-container *transloco="let t; prefix: 'inventory'">
+  @if (accessory(); as accessory) {
+    <div class="page">
+      <a routerLink="/inventory" [queryParams]="{ tab: 'accessories' }" class="back-link">
+        <svg appIcon="chevronBack"></svg> {{ t('accessories') }}
+      </a>
+
+      <section class="card hero-card">
+        <app-stock-badge [accessory]="accessory" />
+        <app-item-image [src]="accessory.image" class="hero" />
+        <p class="brand">{{ accessory.brand ? nameOf(accessory.brand) : t('accessory') }}</p>
+        <h1 class="title">{{ accessory.name }}</h1>
+        <dl class="stats">
+          <div>
+            <dt>{{ t('accessoryDetails.code') }}</dt>
+            <dd>{{ accessory.code || t('notSet') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('accessoryDetails.category') }}</dt>
+            <dd>{{ nameOf(accessory.category) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('accessoryDetails.price') }}</dt>
+            <dd>{{ accessory.price === undefined ? t('notSet') : language.price(accessory.price) }}</dd>
+          </div>
+        </dl>
+        @if (accessory.description) {
+          <p class="description">{{ accessory.description }}</p>
+        }
+      </section>
+
+      <section class="card">
+        <div class="stock-header">
+          <h2 class="card-title">{{ t('stock.title') }}</h2>
+          @if (accessory.minStock !== undefined) {
+            <span class="muted">
+              {{
+                t(language.plural('stock.minimum', accessory.minStock), {
+                  count: language.number(accessory.minStock),
+                })
+              }}
+            </span>
+          }
+        </div>
+        <div class="stock-control">
+          <button
+            type="button"
+            [attr.aria-label]="t('stock.removeOne')"
+            [disabled]="accessory.stock === 0"
+            (click)="adjustStock(-1)"
+          >
+            <svg appIcon="remove" [size]="20"></svg>
+          </button>
+          <p aria-live="polite">
+            <strong>{{ language.number(accessory.stock) }}</strong>
+            {{ t(language.plural('stock.unitsInShop', accessory.stock)) }}
+          </p>
+          <button type="button" [attr.aria-label]="t('stock.addOne')" (click)="adjustStock(1)">
+            <svg appIcon="add" [size]="20"></svg>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="button block"
+          [class.danger]="isLow()"
+          (click)="isConfirmOpen.set(true)"
+        >
+          <svg appIcon="cart" [size]="20"></svg>
+          {{
+            t(language.plural(isLow() ? 'stock.reorder' : 'stock.restock', restockQuantity), {
+              count: restockQuantity,
+            })
+          }}
+        </button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">{{ t('accessoryDetails.compatibility') }}</h2>
+        <p class="fits">
+          <svg appIcon="chip" [size]="20"></svg>
+          {{ accessory.compatibleWith || t('notSet') }}
+        </p>
+        @if (matchingTools().length > 0) {
+          <h3>{{ t('accessoryDetails.matchingTools') }}</h3>
+          <ul class="rows">
+            @for (tool of matchingTools(); track tool.id) {
+              <li>
+                <a [routerLink]="['/inventory/tools', tool.id]" class="row">
+                  <app-item-image [src]="tool.image" class="thumbnail" />
+                  <span>
+                    <strong>{{ tool.name }}</strong>
+                    <span class="muted">{{ subtitle(tool) }}</span>
+                  </span>
+                  <svg appIcon="chevronForward"></svg>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    @if (isConfirmOpen()) {
+      <app-confirm-dialog
+        [heading]="t('stock.confirmTitle')"
+        [message]="
+          t(language.plural('stock.confirmMessage', restockQuantity), {
+            name: accessory.name,
+            count: restockQuantity,
+          })
+        "
+        [confirmLabel]="t('stock.confirm')"
+        (closed)="finishRestock($event)"
+      />
+    }
+  } @else {
+    <app-item-not-found
+      [message]="t('accessoryDetails.notFound')"
+      [backParams]="{ tab: 'accessories' }"
+    />
+  }
+</ng-container>

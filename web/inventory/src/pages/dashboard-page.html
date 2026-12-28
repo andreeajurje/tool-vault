@@ -1,0 +1,128 @@
+<ng-container *transloco="let t; prefix: 'inventory'">
+  @for (alert of inventory.warrantyAlerts(); track alert.id) {
+    <p class="alert">
+      <svg appIcon="warning" [size]="22"></svg>
+      {{
+        t(language.plural('dashboard.warrantyAlert', alert.daysLeft), {
+          tool: alert.toolName,
+          count: language.number(alert.daysLeft),
+        })
+      }}
+    </p>
+  }
+
+  <h2 class="section-title">{{ t('dashboard.whatsNew') }}</h2>
+  <div class="promos">
+    @for (item of inventory.newArrivals(); track item.id) {
+      <article class="promo">
+        <app-item-image [src]="item.image" class="promo-image" />
+        <p>{{ item.title[language.current()] }}</p>
+      </article>
+    }
+  </div>
+
+  <div class="inventory-header">
+    <h1 class="section-title">{{ t('dashboard.myInventory') }}</h1>
+    <a [routerLink]="showTools() ? '/inventory/tools/new' : '/inventory/accessories/new'" class="button">
+      <svg appIcon="add" [size]="20"></svg>
+      {{ t(showTools() ? 'dashboard.addTool' : 'dashboard.addAccessory') }}
+    </a>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button type="button" [attr.aria-pressed]="showTools()" (click)="changeTab('tools')">
+        <svg appIcon="construct"></svg>
+        {{ t('dashboard.toolsTab', { count: language.number(tools().length) }) }}
+      </button>
+      <button type="button" [attr.aria-pressed]="!showTools()" (click)="changeTab('accessories')">
+        <svg appIcon="chip"></svg>
+        {{ t('dashboard.accessoriesTab', { count: language.number(accessories().length) }) }}
+      </button>
+    </div>
+
+    <label class="search">
+      <svg appIcon="search" [size]="18"></svg>
+      <input
+        #searchInput
+        type="search"
+        [attr.aria-label]="t('dashboard.search')"
+        [placeholder]="t(showTools() ? 'dashboard.searchTools' : 'dashboard.searchAccessories')"
+        [value]="search()"
+        (input)="search.set(searchInput.value)"
+      />
+    </label>
+
+    <button type="button" class="button" (click)="isFilterOpen.set(true)">
+      <svg appIcon="options" [size]="20"></svg>
+      @if (activeFilterCount(); as count) {
+        {{ t('dashboard.activeFilters', { count }) }}
+      } @else {
+        {{ t('dashboard.filters') }}
+      }
+    </button>
+  </div>
+
+  @if (resultCount() === 0) {
+    <div class="empty">
+      <svg appIcon="search" [size]="48"></svg>
+      <p>{{ t(showTools() ? 'dashboard.noTools' : 'dashboard.noAccessories') }}</p>
+      @if (activeFilterCount() > 0) {
+        <button type="button" class="button secondary" (click)="resetFilters()">
+          {{ t('dashboard.resetFilters') }}
+        </button>
+      }
+    </div>
+  } @else if (showTools()) {
+    <ul class="grid">
+      @for (tool of tools(); track tool.id) {
+        <li>
+          <a [routerLink]="['/inventory/tools', tool.id]" class="item-card">
+            <app-item-image [src]="tool.image" class="card-image" />
+            <div class="card-info">
+              <span class="brand">{{ nameOf(tool.brand) }}</span>
+              <strong class="name">{{ tool.name }}</strong>
+              <span class="muted">
+                {{ tool.code || nameOf(tool.batteryPlatform) || t('tool') }}
+              </span>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <ul class="grid">
+      @for (item of accessories(); track item.id) {
+        <li>
+          <a [routerLink]="['/inventory/accessories', item.id]" class="item-card">
+            <app-item-image [src]="item.image" class="card-image" />
+            <app-stock-badge [accessory]="item" />
+            <div class="card-info">
+              <span class="brand">{{ item.brand ? nameOf(item.brand) : t('accessory') }}</span>
+              <strong class="name">{{ item.name }}</strong>
+              @if (item.code) {
+                <span class="muted">{{ t('partNumber', { code: item.code }) }}</span>
+              }
+              <span class="fits">{{ t('dashboard.fits', { value: item.compatibleWith }) }}</span>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (isFilterOpen()) {
+    <app-filter-dialog
+      [heading]="t(showTools() ? 'filter.tools' : 'filter.accessories')"
+      [groups]="filterGroups(t)"
+      [resultsLabel]="
+        t(
+          language.plural(showTools() ? 'filter.showTools' : 'filter.showAccessories', resultCount()),
+          { count: language.number(resultCount()) }
+        )
+      "
+      (resetAll)="resetFilters()"
+      (closed)="isFilterOpen.set(false)"
+    />
+  }
+</ng-container>

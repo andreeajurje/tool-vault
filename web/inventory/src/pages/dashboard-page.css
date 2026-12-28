@@ -1,0 +1,164 @@
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 12px;
+  border-left: 4px solid #b91c1c;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 18px;
+}
+
+.promos {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0 28px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.promo {
+  flex: 0 0 260px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
+  font-weight: 600;
+}
+
+.promo p {
+  padding: 12px;
+}
+
+.promo-image {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+}
+
+.inventory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  flex: 1 1 320px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e2e8f0;
+}
+
+.tabs button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tabs button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  color: #1e293b;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+}
+
+.search:focus-within {
+  border-color: #2563eb;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #1f2937;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  text-decoration: none;
+}
+
+.item-card:hover {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 14%);
+}
+
+.card-image {
+  width: 100%;
+  height: 150px;
+}
+
+.card-info {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.brand {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.name {
+  font-size: 13px;
+}
+
+.fits {
+  color: #2563eb;
+  font-weight: 500;
+}
