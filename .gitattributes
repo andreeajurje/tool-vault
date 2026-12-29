@@ -1,0 +1,4 @@
+# Scripts that run in Linux containers must keep Unix line endings on Windows
+*.sh text eol=lf
+mvnw text eol=lf
+*.cmd text eol=crlf

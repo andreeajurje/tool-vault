@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: inventory
+  datasource:
+    url: ${INVENTORY_DB_URL:jdbc:postgresql://localhost:5432/inventory}
+    username: inventory
+    password: ${INVENTORY_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      # Loads the compatible accessories of many tools with one query
+      hibernate.default_batch_fetch_size: 100
+
+springdoc:
+  api-docs:
+    path: /api/docs/inventory
+
+tool-vault:
+  jwt:
+    secret: ${JWT_SECRET:}

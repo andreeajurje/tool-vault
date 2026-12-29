@@ -1,5 +1,3 @@
 # Inventory service
 
-Tools, accessory stock, maintenance status and warranty dates.
-
-Not implemented yet.
+Tools with their maintenance status and warranty details, and accessory stock.
