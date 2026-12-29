@@ -1,5 +1,4 @@
 # Infrastructure
 
-Docker Compose, nginx load balancing, and configuration for Redis, RabbitMQ and Kafka.
-
-Not implemented yet.
+Docker Compose with PostgreSQL, the gateway and the inventory service. The main README explains how to
+start it. nginx, Redis, RabbitMQ and Kafka are planned.

@@ -20,3 +20,6 @@ dist/
 
 # Angular build cache
 .angular/
+
+# Maven build output
+target/

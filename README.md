@@ -3,7 +3,7 @@
 Job management for an electrician: tools, stock, quotes, projects and repairs. The web app is in
 Romanian and English.
 
-## Run it
+## Run the web app
 
 Requires Node.js 24.15 or newer.
 
@@ -28,6 +28,49 @@ Run these in `web/`:
 | `npm run build:shell`, `npm run build:inventory` | Builds only one of them |
 | `npm run preview` | Serves the production build on http://localhost:4300. Build first, because `npm start` replaces it |
 
+## Run the backend
+
+Requires Docker Desktop. Run these in `infra/`:
+
+1. Create your settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Create the hash of the password you want to log in with. The first run also builds the containers'
+   images, which takes a few minutes:
+
+   ```bash
+   docker compose run --rm --no-deps gateway hash-password
+   ```
+
+3. Create the other secrets:
+
+   ```bash
+   docker compose run --rm --no-deps gateway generate-secrets
+   ```
+
+4. In `.env`, fill in `USER_EMAIL` and replace the empty lines with the output of steps 2 and 3. Keep
+   the single quotes around the hash.
+5. Start everything and wait until it is healthy:
+
+   ```bash
+   docker compose up --build --detach --wait
+   ```
+
+Open http://localhost:8080/api/docs to read and try the API. Log in there with `POST /api/auth/login`,
+and the browser keeps the session cookie for the other requests.
+
+| Command | What it does |
+|---|---|
+| `docker compose logs gateway inventory` | Shows the logs. If a service doesn't start, a wrong value in `.env` is reported here |
+| `docker compose down` | Stops everything and keeps the data |
+| `docker compose down --volumes` | Stops everything and **deletes the data**. Needed to change a database password |
+
+To run the backend tests, start Docker Desktop and have Java 17. In `services/`, run
+`.\mvnw.cmd verify` on Windows, or `sh mvnw verify` on Linux and macOS.
+
 ## How the web app fits together
 
 - The shell loads each micro frontend at runtime with Native Federation, the first time its section
@@ -37,6 +80,31 @@ Run these in `web/`:
   checks this. Code they all need is in `web/shared`.
 - Inventory data is sample data kept in `sessionStorage`, behind
   `web/inventory/src/data/inventory.service.ts`. The REST API will replace it.
+
+## How the backend fits together
+
+- Only the gateway can be reached from outside the containers. PostgreSQL is also available on this
+  computer, on port 5432, for development.
+- Login sets a cookie with a token that lasts one hour. The gateway checks it and forwards the token,
+  and each service checks it again. Logging out deletes the cookie, but the token itself stays valid
+  until it expires.
+- Requests that change data need an `Origin` header from `ALLOWED_ORIGINS`. Browsers send it
+  themselves; other clients, such as curl, must add it.
+- After 5 failed logins from one address within a minute, more are refused until the minute is over.
+- Every error looks like this. The web app will turn the codes into text:
+
+  ```json
+  { "code": "validation.failed", "fields": [{ "field": "name", "code": "required" }] }
+  ```
+
+- Each service has its own database and changes it with Flyway, in `src/main/resources/db/migration`.
+  The inventory starts with the same sample tools and accessories as the web app.
+
+| Module in `services/` | What it does |
+|---|---|
+| `shared` | Token verification, the error format and API docs settings |
+| `gateway` | Login, and forwarding `/api/inventory` to the inventory service |
+| `inventory` | Tools, maintenance, accessories and stock |
 
 ## Languages
 
@@ -55,14 +123,15 @@ web/                  Angular web app, split into micro frontends
   shared/             Code used by the shell and the micro frontends
   quotes/             Quotes and projects (planned)
   interventions/      Clients and repairs (planned)
-services/             Backend microservices (planned)
-  gateway/            Secured REST API and live notifications
-  catalogue/          Operations, prices, required tools and materials
-  quoting/            Quotes, projects and later additions
-  inventory/          Tools, stock, maintenance and warranty
-  interventions/      Clients, repairs and service sheets
-  notifications/      Maintenance, warranty and stock alerts
+services/             Backend microservices
+  shared/             Code used by the gateway and the services
+  gateway/            Login and secured REST API. Live notifications are planned
+  inventory/          Tools, stock and maintenance
+  catalogue/          Operations, prices, required tools and materials (planned)
+  quoting/            Quotes, projects and later additions (planned)
+  interventions/      Clients, repairs and service sheets (planned)
+  notifications/      Maintenance, warranty and stock alerts (planned)
 functions/            FaaS jobs (planned)
-infra/                Docker Compose, nginx, Redis, RabbitMQ, Kafka (planned)
+infra/                Docker Compose and PostgreSQL. nginx, Redis, RabbitMQ and Kafka are planned
 docs/                 Implementation plan, C4 and UML diagrams, tutorial (planned)
 ```
