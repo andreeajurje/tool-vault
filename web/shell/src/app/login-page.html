@@ -1,0 +1,47 @@
+<form *transloco="let t; prefix: 'login'" class="card" [formRoot]="form">
+  <h1>{{ t('title') }}</h1>
+  @if (expired() && !error()) {
+    <p class="notice" role="status">{{ t('expired') }}</p>
+  }
+
+  <div class="field">
+    <label for="email">{{ t('email') }}</label>
+    <input
+      id="email"
+      type="email"
+      autocomplete="username"
+      [formField]="form.email"
+      [attr.aria-invalid]="form.email().touched() && form.email().invalid()"
+      aria-describedby="email-error"
+    />
+    <span id="email-error" class="error" aria-live="polite">
+      @if (form.email().touched() && form.email().invalid()) {
+        {{ t('emailRequired') }}
+      }
+    </span>
+  </div>
+
+  <div class="field">
+    <label for="password">{{ t('password') }}</label>
+    <input
+      id="password"
+      type="password"
+      autocomplete="current-password"
+      [formField]="form.password"
+      [attr.aria-invalid]="form.password().touched() && form.password().invalid()"
+      aria-describedby="password-error"
+    />
+    <span id="password-error" class="error" aria-live="polite">
+      @if (form.password().touched() && form.password().invalid()) {
+        {{ t('passwordRequired') }}
+      }
+    </span>
+  </div>
+
+  @if (error(); as error) {
+    <p class="error" role="alert">{{ errorTexts.of(error, 'errors') }}</p>
+  }
+  <button type="submit" [attr.aria-busy]="form().submitting()">
+    {{ t(form().submitting() ? 'submitting' : 'submit') }}
+  </button>
+</form>

@@ -1,0 +1,132 @@
+<ng-container *transloco="let t; prefix: 'inventory'">
+  <form class="card form" [formRoot]="form">
+    <h1>{{ t(tool() ? 'toolForm.editTitle' : 'toolForm.title') }}</h1>
+
+    <div class="code-row">
+      <label class="field">
+        {{ t('toolForm.code') }}
+        <input
+          class="input"
+          [formField]="form.code"
+          [placeholder]="t('toolForm.codePlaceholder')"
+        />
+      </label>
+      @if (!tool()) {
+        <button type="button" class="button" (click)="isScannerOpen.set(true)">
+          <svg appIcon="barcode" [size]="20"></svg>
+          {{ t('toolForm.scan') }}
+        </button>
+      }
+    </div>
+    @if (lookup() !== 'idle') {
+      <p role="status" class="muted">
+        {{ t(lookup() === 'loading' ? 'toolForm.lookingUp' : 'toolForm.lookupFailed') }}
+      </p>
+    }
+
+    <div class="field">
+      <label for="name">{{ t('toolForm.name') }}</label>
+      <input
+        id="name"
+        class="input"
+        [formField]="form.name"
+        [placeholder]="t('toolForm.namePlaceholder')"
+        [attr.aria-invalid]="form.name().touched() && form.name().invalid()"
+        aria-describedby="name-error"
+      />
+      <span id="name-error" class="error" aria-live="polite">
+        @if (form.name().touched() && form.name().invalid()) {
+          {{ t('toolForm.nameRequired') }}
+        }
+      </span>
+    </div>
+    <div class="field">
+      <label for="tool-type">{{ t('toolForm.toolType') }}</label>
+      <select
+        id="tool-type"
+        class="input"
+        [formField]="form.toolType"
+        [attr.aria-invalid]="form.toolType().touched() && form.toolType().invalid()"
+        aria-describedby="tool-type-error"
+      >
+        <option value="">{{ t('toolForm.toolTypePlaceholder') }}</option>
+        @for (type of toolTypes(); track type.code) {
+          <option [value]="type.code">{{ type.name }}</option>
+        }
+      </select>
+      <span id="tool-type-error" class="error" aria-live="polite">
+        @if (form.toolType().touched() && form.toolType().invalid()) {
+          {{ t('toolForm.toolTypeRequired') }}
+        }
+      </span>
+    </div>
+    <label class="field">
+      {{ t('toolForm.brand') }}
+      <input class="input" [formField]="form.brand" [placeholder]="t('toolForm.brandPlaceholder')" />
+    </label>
+    <label class="field">
+      {{ t('toolForm.category') }}
+      <input
+        class="input"
+        [formField]="form.category"
+        [placeholder]="t('toolForm.categoryPlaceholder')"
+      />
+    </label>
+    <label class="field">
+      {{ t('toolForm.battery') }}
+      <input
+        class="input"
+        [formField]="form.batteryPlatform"
+        [placeholder]="t('toolForm.batteryPlaceholder')"
+      />
+    </label>
+    <label class="field">
+      {{ t('toolForm.serialNumber') }}
+      <input class="input" [formField]="form.serialNumber" />
+    </label>
+    <div class="field">
+      <label for="purchase-date">{{ t('toolForm.purchaseDate') }}</label>
+      <input
+        id="purchase-date"
+        type="date"
+        class="input"
+        [formField]="form.purchaseDate"
+        [attr.aria-invalid]="form.purchaseDate().touched() && form.purchaseDate().invalid()"
+        aria-describedby="purchase-date-error"
+      />
+      <span id="purchase-date-error" class="error" aria-live="polite">
+        @if (form.purchaseDate().touched() && form.purchaseDate().invalid()) {
+          {{ t('invalidDate') }}
+        }
+      </span>
+    </div>
+    <div class="field">
+      <label for="warranty">{{ t('toolForm.warrantyMonths') }}</label>
+      <input
+        id="warranty"
+        type="number"
+        step="1"
+        class="input"
+        [formField]="form.warrantyMonths"
+        [attr.aria-invalid]="form.warrantyMonths().touched() && form.warrantyMonths().invalid()"
+        aria-describedby="warranty-error"
+      />
+      <span id="warranty-error" class="error" aria-live="polite">
+        @if (form.warrantyMonths().touched() && form.warrantyMonths().invalid()) {
+          {{ t('toolForm.warrantyInvalid') }}
+        }
+      </span>
+    </div>
+
+    @if (error(); as error) {
+      <p class="error" role="alert">{{ errorTexts.of(error, 'inventory.errors') }}</p>
+    }
+    <button type="submit" class="button" [attr.aria-busy]="form().submitting()">
+      {{ t(form().submitting() ? 'saving' : 'toolForm.save') }}
+    </button>
+  </form>
+
+  @if (isScannerOpen()) {
+    <app-barcode-scanner-dialog (closed)="isScannerOpen.set(false)" (scanned)="lookUp($event)" />
+  }
+</ng-container>

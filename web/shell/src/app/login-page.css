@@ -1,0 +1,64 @@
+.card {
+  display: grid;
+  gap: 16px;
+  max-width: 400px;
+  margin: 24px auto 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+h1 {
+  font-size: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  color: #475569;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 400;
+}
+
+input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.notice {
+  padding: 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 400;
+}
+
+.error:empty {
+  display: none;
+}

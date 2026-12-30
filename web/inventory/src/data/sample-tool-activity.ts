@@ -1,12 +1,9 @@
-import type { ToolDetails } from '../types';
+import type { ToolActivity } from '../types';
 
-export const SAMPLE_TOOL_DETAILS: ToolDetails = {
-  purchaseDate: '2024-03-15',
-  serialNumber: 'DW-9834211-X',
+export const SAMPLE_TOOL_ACTIVITY: ToolActivity = {
   assignedTeam: { en: 'Team Bravo (Electrical)', ro: 'Echipa Bravo (instalații electrice)' },
   currentJobSite: { en: 'Metro Tower - Floor 4', ro: 'Metro Tower - etajul 4' },
   lastUsedHoursAgo: 2,
-  status: 'inUse',
   history: [
     {
       id: 'h1',

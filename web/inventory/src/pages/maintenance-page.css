@@ -1,0 +1,50 @@
+h1 {
+  font-size: 22px;
+}
+
+ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.away {
+  background: #f1f5f9;
+}
+
+.away .thumbnail {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.away a {
+  color: #526077;
+}
+
+.thumbnail {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+}
+
+.details {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 4px;
+}
+
+.details a {
+  font-weight: 600;
+}

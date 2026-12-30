@@ -4,7 +4,9 @@
     "tool": "Tool details",
     "accessory": "Accessory details",
     "addTool": "Add tool",
-    "addAccessory": "Add accessory"
+    "addAccessory": "Add accessory",
+    "editTool": "Edit tool",
+    "maintenance": "Maintenance"
   },
   "tools": "Tools",
   "accessories": "Accessories",
@@ -34,7 +36,10 @@
     "noTools": "No tools match your current search and filters.",
     "noAccessories": "No accessories match your current search and filters.",
     "resetFilters": "Reset filters",
-    "fits": "Fits: {{value}}"
+    "fits": "Fits: {{value}}",
+    "warrantyEndsToday": "{{tool}} warranty expires today!",
+    "upcomingMaintenance": "Maintenance dates",
+    "maintenance": "Maintenance ({{count}})"
   },
   "filter": {
     "tools": "Filter tools",
@@ -94,7 +99,6 @@
     "notFound": "Tool not found",
     "model": "Model: {{code}}",
     "serialNumber": "S/N: {{number}}",
-    "status": { "inUse": "In Use" },
     "overview": "Overview & Specs",
     "history": "History Timeline",
     "warrantyAndPurchase": "Warranty & Purchase",
@@ -111,7 +115,11 @@
     "lastActivity": "Last activity",
     "compatibleAccessories": "Compatible Accessories ({{count}})",
     "logs": "Activity & Service Logs",
-    "noActivity": "No activity recorded yet."
+    "noActivity": "No activity recorded yet.",
+    "toolType": "Type: {{type}}",
+    "edit": "Edit",
+    "warrantyEnds": "Warranty until",
+    "warrantyEnded": "Warranty ended on"
   },
   "toolForm": {
     "title": "Add New Tool",
@@ -129,7 +137,16 @@
     "categoryPlaceholder": "e.g. Power Tools, Hand Tools",
     "battery": "Battery platform (optional)",
     "batteryPlaceholder": "e.g. 20V MAX, M18, 18V LXT",
-    "save": "Save tool"
+    "save": "Save tool",
+    "editTitle": "Edit Tool",
+    "backToTool": "Back to the tool",
+    "toolType": "Tool type *",
+    "toolTypePlaceholder": "Choose a type...",
+    "toolTypeRequired": "Choose the tool type.",
+    "serialNumber": "Serial number",
+    "purchaseDate": "Purchase date",
+    "warrantyMonths": "Warranty (months)",
+    "warrantyInvalid": "Enter a whole number of months, from 0 to 1200."
   },
   "accessoryForm": {
     "title": "Add New Accessory",
@@ -138,7 +155,7 @@
     "nameRequired": "Enter the accessory name.",
     "category": "Category",
     "quantity": "Quantity",
-    "quantityInvalid": "Enter a whole number, 0 or more.",
+    "quantityInvalid": "Enter a whole number, from 0 to 1,000,000.",
     "platform": "Compatible platform",
     "save": "Save accessory"
   },
@@ -146,5 +163,53 @@
     "title": "Scan barcode",
     "hint": "Point the camera at the barcode",
     "cameraError": "Could not use the camera. Allow camera access or type the code instead."
+  },
+  "loading": "Loading…",
+  "saving": "Saving…",
+  "save": "Save",
+  "retry": "Try again",
+  "invalidDate": "Choose a valid date.",
+  "errors": {
+    "tool": {
+      "notFound": "This tool no longer exists."
+    },
+    "accessory": {
+      "notFound": "This accessory no longer exists."
+    },
+    "stock": {
+      "insufficient": "There aren't enough units in stock.",
+      "tooLarge": "The stock would be too large."
+    }
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "status": {
+      "available": "Available",
+      "inMaintenance": "In maintenance"
+    },
+    "away": "In maintenance ({{count}})",
+    "noneAway": "No tools are in maintenance.",
+    "planned": "To drop off ({{count}})",
+    "nonePlanned": "No maintenance is planned.",
+    "howTo": "To send a tool to maintenance, open it from the inventory and choose “Send to maintenance”.",
+    "dropOffOn": "Drop off: {{date}}",
+    "droppedOffOn": "Dropped off: {{date}}",
+    "pickUpOn": "Pick up: {{date}}",
+    "noPickUpDate": "No pick-up date",
+    "overdue": "Overdue",
+    "send": "Send to maintenance",
+    "sendNow": "Dropped off",
+    "changeDates": "Change dates",
+    "cancelPlan": "Cancel plan",
+    "bringBack": "Bring back",
+    "bringBackMessage": "Have you picked up {{tool}}? It will be available again.",
+    "bringBackConfirm": "Picked up",
+    "dialogTitle": "Send to maintenance",
+    "dropOffDate": "Drop-off date",
+    "pickUpDate": "Pick-up date (optional)",
+    "plan": "Plan",
+    "plannedHint": "The tool stays available until you drop it off.",
+    "dropOffInFuture": "The tool is already in maintenance, so the drop-off date can't be in the future.",
+    "pickUpTooEarly": "The pick-up date can't be before the drop-off date."
   }
 }

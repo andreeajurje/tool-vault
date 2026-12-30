@@ -1,8 +1,4 @@
-import type { NewArrival, WarrantyAlert } from '../types';
-
-export const SAMPLE_WARRANTY_ALERTS: WarrantyAlert[] = [
-  { id: 'w1', toolName: 'DeWalt Drill 20V', daysLeft: 14 },
-];
+import type { NewArrival } from '../types';
 
 export const SAMPLE_NEW_ARRIVALS: NewArrival[] = [
   {

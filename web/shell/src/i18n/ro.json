@@ -1,5 +1,7 @@
 {
-  "nav": { "inventory": "Inventar" },
+  "nav": {
+    "inventory": "Inventar"
+  },
   "language": "Limbă",
   "loading": "Se încarcă…",
   "pageNotFound": {
@@ -10,5 +12,27 @@
     "title": "Secțiunea nu este disponibilă",
     "message": "Nu a putut fi încărcată acum. Restul aplicației funcționează în continuare.",
     "retry": "Încearcă din nou"
+  },
+  "logOut": "Deconectare",
+  "login": {
+    "title": "Conectare",
+    "email": "Email",
+    "emailRequired": "Scrie adresa de email.",
+    "password": "Parolă",
+    "passwordRequired": "Scrie parola.",
+    "submit": "Conectează-te",
+    "submitting": "Se conectează…",
+    "expired": "Sesiunea a expirat. Conectează-te din nou."
+  },
+  "offline": {
+    "title": "Serverul nu răspunde",
+    "message": "Aplicația nu se poate conecta la server acum. Încearcă din nou peste puțin timp.",
+    "retry": "Încearcă din nou"
+  },
+  "errors": {
+    "login": {
+      "invalidCredentials": "Emailul sau parola nu este corectă.",
+      "tooManyAttempts": "Prea multe încercări. Așteaptă un minut și încearcă din nou."
+    }
   }
 }

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "network": { "unavailable": "Can't reach the server. Check your connection and try again." },
+    "service": { "unavailable": "The service isn't available right now. Try again in a moment." },
+    "internal": { "error": "Something unexpected went wrong. Try again." },
+    "auth": {
+      "required": "Your session has ended. Log in again.",
+      "forbidden": "You don't have access to this action."
+    },
+    "origin": { "notAllowed": "The app is open from an address that isn't allowed." },
+    "validation": { "failed": "Some values aren't valid. Check them and try again." }
+  }
+}

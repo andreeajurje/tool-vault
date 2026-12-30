@@ -122,7 +122,19 @@
   font-weight: 400;
 }
 
-/* Empty while the field is valid, so it must not take up a grid row then. */
-.error:empty {
+.hint {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Empty while there is nothing to say, so they must not take up a grid row then. */
+.error:empty,
+.hint:empty {
   display: none;
 }

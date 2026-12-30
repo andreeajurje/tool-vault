@@ -50,6 +50,23 @@
   background: #16a34a;
 }
 
+.status.away::before {
+  background: #d97706;
+}
+
+.edit {
+  margin-top: 16px;
+}
+
+.maintenance {
+  display: grid;
+  gap: 12px;
+}
+
+.maintenance h2 {
+  font-size: 16px;
+}
+
 .brand {
   color: #64748b;
   font-size: 12px;

@@ -1,6 +1,0 @@
-{
-  "/mfe/inventory": {
-    "target": "http://localhost:4201",
-    "pathRewrite": { "^/mfe/inventory": "" }
-  }
-}

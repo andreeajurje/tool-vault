@@ -1,5 +1,13 @@
-import { type EnvironmentProviders, isDevMode, type Type } from '@angular/core';
-import { provideTransloco, type TranslocoLoader } from '@jsverse/transloco';
+import {
+  type EnvironmentProviders,
+  inject,
+  Injectable,
+  InjectionToken,
+  isDevMode,
+  type Provider,
+  type Type,
+} from '@angular/core';
+import { provideTransloco, type Translation, type TranslocoLoader } from '@jsverse/transloco';
 
 export const LANGUAGES = ['ro', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -23,11 +31,35 @@ export function initialLanguage(): Language {
   return navigator.language.toLowerCase().split('-')[0] === 'en' ? 'en' : 'ro';
 }
 
+const SHARED_TEXTS: Record<Language, () => Promise<{ default: Translation }>> = {
+  en: () => import('./i18n/en.json'),
+  ro: () => import('./i18n/ro.json'),
+};
+
+const APP_LOADER = new InjectionToken<TranslocoLoader>('Loader of the texts of the app');
+
+/** Adds the texts that every part of the app needs, below the key `shared`. */
+@Injectable()
+class LoaderWithSharedTexts implements TranslocoLoader {
+  readonly #app = inject(APP_LOADER);
+
+  async getTranslation(language: string): Promise<Translation> {
+    const [app, shared] = await Promise.all([
+      this.#app.getTranslation(language) as Promise<Translation>,
+      SHARED_TEXTS[language as Language](),
+    ]);
+    return { ...app, shared: shared.default };
+  }
+}
+
 /**
  * The one Transloco setup of the app, provided by the shell. Micro frontends add their own
  * translation files with `provideTranslocoScope`.
  */
-export const provideI18n = (loader: Type<TranslocoLoader>): EnvironmentProviders[] =>
+export const provideI18n = (
+  loader: Type<TranslocoLoader>,
+): (EnvironmentProviders | Provider)[] => [
+  { provide: APP_LOADER, useClass: loader },
   provideTransloco({
     config: {
       availableLangs: [...LANGUAGES],
@@ -35,5 +67,6 @@ export const provideI18n = (loader: Type<TranslocoLoader>): EnvironmentProviders
       reRenderOnLangChange: true,
       prodMode: !isDevMode(),
     },
-    loader,
-  });
+    loader: LoaderWithSharedTexts,
+  }),
+];

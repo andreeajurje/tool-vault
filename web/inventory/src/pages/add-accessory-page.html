@@ -46,6 +46,11 @@
       {{ t('accessoryForm.platform') }}
       <input class="input" [formField]="form.compatibleWith" />
     </label>
-    <button type="submit" class="button">{{ t('accessoryForm.save') }}</button>
+    @if (error(); as error) {
+      <p class="error" role="alert">{{ errorTexts.of(error, 'inventory.errors') }}</p>
+    }
+    <button type="submit" class="button" [attr.aria-busy]="form().submitting()">
+      {{ t(form().submitting() ? 'saving' : 'accessoryForm.save') }}
+    </button>
   </form>
 </div>
