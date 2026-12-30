@@ -1,5 +1,7 @@
 {
-  "nav": { "inventory": "Inventory" },
+  "nav": {
+    "inventory": "Inventory"
+  },
   "language": "Language",
   "loading": "Loading…",
   "pageNotFound": {
@@ -10,5 +12,27 @@
     "title": "This section is unavailable",
     "message": "It couldn't be loaded right now. The rest of the app still works.",
     "retry": "Try again"
+  },
+  "logOut": "Log out",
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "emailRequired": "Enter your email address.",
+    "password": "Password",
+    "passwordRequired": "Enter your password.",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "expired": "Your session has ended. Log in again."
+  },
+  "offline": {
+    "title": "The server isn't responding",
+    "message": "The app can't connect to the server right now. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "errors": {
+    "login": {
+      "invalidCredentials": "The email or password is wrong.",
+      "tooManyAttempts": "Too many attempts. Wait a minute and try again."
+    }
   }
 }

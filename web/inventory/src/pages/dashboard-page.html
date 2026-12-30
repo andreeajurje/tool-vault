@@ -1,14 +1,39 @@
 <ng-container *transloco="let t; prefix: 'inventory'">
-  @for (alert of inventory.warrantyAlerts(); track alert.id) {
-    <p class="alert">
+  <app-load-status [collections]="[inventory.tools, inventory.accessories]" />
+
+  @for (alert of endingWarranties(); track alert.tool.id) {
+    <a [routerLink]="['/inventory/tools', alert.tool.id]" class="alert">
       <svg appIcon="warning" [size]="22"></svg>
-      {{
-        t(language.plural('dashboard.warrantyAlert', alert.daysLeft), {
-          tool: alert.toolName,
-          count: language.number(alert.daysLeft),
-        })
-      }}
-    </p>
+      <span>
+        @if (alert.daysLeft === 0) {
+          {{ t('dashboard.warrantyEndsToday', { tool: fullName(alert.tool) }) }}
+        } @else {
+          {{
+            t(language.plural('dashboard.warrantyAlert', alert.daysLeft), {
+              tool: fullName(alert.tool),
+              count: language.number(alert.daysLeft),
+            })
+          }}
+        }
+      </span>
+    </a>
+  }
+
+  @if (maintenanceDates().length > 0) {
+    <section class="card upcoming">
+      <h2 class="card-title">{{ t('dashboard.upcomingMaintenance') }}</h2>
+      <ul>
+        @for (next of maintenanceDates(); track next.tool.id) {
+          <li>
+            <svg appIcon="calendar" [size]="20"></svg>
+            <div>
+              <a [routerLink]="['/inventory/tools', next.tool.id]">{{ fullName(next.tool) }}</a>
+              <app-maintenance-dates [tool]="next.tool" />
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
   }
 
   <h2 class="section-title">{{ t('dashboard.whatsNew') }}</h2>
@@ -23,10 +48,19 @@
 
   <div class="inventory-header">
     <h1 class="section-title">{{ t('dashboard.myInventory') }}</h1>
-    <a [routerLink]="showTools() ? '/inventory/tools/new' : '/inventory/accessories/new'" class="button">
-      <svg appIcon="add" [size]="20"></svg>
-      {{ t(showTools() ? 'dashboard.addTool' : 'dashboard.addAccessory') }}
-    </a>
+    <div class="actions">
+      <a routerLink="/inventory/maintenance" class="button secondary">
+        <svg appIcon="build" [size]="20"></svg>
+        {{ t('dashboard.maintenance', { count: language.number(maintenanceCount()) }) }}
+      </a>
+      <a
+        [routerLink]="showTools() ? '/inventory/tools/new' : '/inventory/accessories/new'"
+        class="button"
+      >
+        <svg appIcon="add" [size]="20"></svg>
+        {{ t(showTools() ? 'dashboard.addTool' : 'dashboard.addAccessory') }}
+      </a>
+    </div>
   </div>
 
   <div class="toolbar">
@@ -63,7 +97,9 @@
     </button>
   </div>
 
-  @if (resultCount() === 0) {
+  @if (!isLoaded()) {
+    <!-- The load status at the top says why there is nothing here. -->
+  } @else if (resultCount() === 0) {
     <div class="empty">
       <svg appIcon="search" [size]="48"></svg>
       <p>{{ t(showTools() ? 'dashboard.noTools' : 'dashboard.noAccessories') }}</p>
@@ -77,13 +113,22 @@
     <ul class="grid">
       @for (tool of tools(); track tool.id) {
         <li>
-          <a [routerLink]="['/inventory/tools', tool.id]" class="item-card">
+          <a
+            [routerLink]="['/inventory/tools', tool.id]"
+            class="item-card"
+            [class.away]="isInMaintenance(tool)"
+          >
             <app-item-image [src]="tool.image" class="card-image" />
+            @if (isInMaintenance(tool)) {
+              <span class="away-badge">
+                <svg appIcon="build"></svg> {{ t('maintenance.status.inMaintenance') }}
+              </span>
+            }
             <div class="card-info">
               <span class="brand">{{ nameOf(tool.brand) }}</span>
               <strong class="name">{{ tool.name }}</strong>
               <span class="muted">
-                {{ tool.code || nameOf(tool.batteryPlatform) || t('tool') }}
+                {{ tool.code || nameOf(tool.batteryPlatform ?? '') || t('tool') }}
               </span>
             </div>
           </a>
@@ -103,7 +148,9 @@
               @if (item.code) {
                 <span class="muted">{{ t('partNumber', { code: item.code }) }}</span>
               }
-              <span class="fits">{{ t('dashboard.fits', { value: item.compatibleWith }) }}</span>
+              @if (item.compatibleWith) {
+                <span class="fits">{{ t('dashboard.fits', { value: item.compatibleWith }) }}</span>
+              }
             </div>
           </a>
         </li>

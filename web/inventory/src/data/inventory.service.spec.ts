@@ -1,47 +1,70 @@
+import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { FakeApi } from '../../testing/fake-api';
+import { createTool, SAMPLE_TOOL_ID } from '../../testing/fixtures';
 import { InventoryService } from './inventory.service';
 
 describe('InventoryService', () => {
-  const create = () => {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [InventoryService] });
-    return TestBed.inject(InventoryService);
-  };
-  const stockOf = (service: InventoryService, id: string) =>
-    service.accessories().find((item) => item.id === id)?.stock;
+  let api: FakeApi;
+  let service: InventoryService;
 
-  beforeEach(() => sessionStorage.clear());
+  const stockOf = (id: string) =>
+    service.accessories.items().find((item) => item.id === id)?.stock;
+
+  beforeEach(async () => {
+    api = new FakeApi();
+    TestBed.configureTestingModule({
+      providers: [InventoryService, provideHttpClient(withInterceptors([api.interceptor]))],
+    });
+    service = TestBed.inject(InventoryService);
+    await Promise.all([service.tools.load(), service.accessories.load()]);
+  });
 
   it('changes the stock of one accessory only', async () => {
-    const service = create();
     await service.adjustStock('a1', -1);
     await service.adjustStock('a1', 10);
-    expect(stockOf(service, 'a1')).toBe(23);
-    expect(stockOf(service, 'a2')).toBe(3);
+    expect(stockOf('a1')).toBe(23);
+    expect(stockOf('a2')).toBe(3);
   });
 
-  it('never lets the stock go below zero', async () => {
-    const service = create();
-    await service.adjustStock('a5', -5);
-    expect(stockOf(service, 'a5')).toBe(0);
+  it('refuses to take more than there is, and still accepts later changes', async () => {
+    const results = await Promise.allSettled([
+      service.adjustStock('a5', -2),
+      service.adjustStock('a5', -1),
+      service.adjustStock('a5', 4),
+    ]);
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected', 'fulfilled']);
+    expect(stockOf('a5')).toBe(4);
   });
 
-  it('puts new items first and keeps every change after a reload', async () => {
-    const service = create();
+  it('puts new tools first and replaces changed ones in place', async () => {
+    await service.addTool(createTool({ name: 'Tester' }));
+    expect(service.tools.items()[0].name).toBe('Tester');
+    await service.updateTool('HR2470', createTool({ id: 'HR2470', name: 'Changed' }));
+    expect(service.tools.items().at(-1)?.name).toBe('Changed');
+    expect(service.tools.items()).toHaveLength(11);
+  });
+
+  it('does not undo a change with an older list', async () => {
+    const loading = service.accessories.load();
     await service.adjustStock('a1', 1);
-    await service.addTool({ name: 'Tester', brand: '', code: '', category: '', batteryPlatform: '' });
-    TestBed.tick();
-
-    const reloaded = create();
-    expect(stockOf(reloaded, 'a1')).toBe(15);
-    expect(reloaded.tools()[0].name).toBe('Tester');
-    expect(reloaded.toolDetails(reloaded.tools()[0].id)).toBeUndefined();
+    await loading;
+    expect(stockOf('a1')).toBe(15);
   });
 
-  it('uses the sample data when the stored data is damaged', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    sessionStorage.setItem('inventory_tools', '{');
-    expect(create().tools()).toHaveLength(10);
-    vi.restoreAllMocks();
+  it('keeps the old items when loading again fails, and recovers', async () => {
+    api.failure = { status: 503, code: 'service.unavailable' };
+    await service.tools.load();
+    expect(service.tools.error()).toBeInstanceOf(HttpErrorResponse);
+    expect(service.tools.items()).toHaveLength(10);
+
+    api.failure = undefined;
+    await service.tools.load();
+    expect(service.tools.error()).toBeUndefined();
+  });
+
+  it('has a sample history only for the sample tools', () => {
+    expect(service.toolActivity(SAMPLE_TOOL_ID)).toBeDefined();
+    expect(service.toolActivity('new')).toBeUndefined();
   });
 });

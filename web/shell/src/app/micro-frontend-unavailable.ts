@@ -1,11 +1,11 @@
-import { Component, DOCUMENT, inject } from '@angular/core';
+import { Component, DOCUMENT, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-micro-frontend-unavailable',
   imports: [TranslocoDirective],
   template: `
-    <div *transloco="let t; prefix: 'unavailable'" role="alert">
+    <div *transloco="let t; prefix: texts()" role="alert">
       <h1>{{ t('title') }}</h1>
       <p>{{ t('message') }}</p>
       <button type="button" (click)="reload()">{{ t('retry') }}</button>
@@ -42,6 +42,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
   `,
 })
 export class MicroFrontendUnavailable {
+  /** Which texts to show: `offline` when the gateway can't be reached. Comes from the route. */
+  readonly texts = input('unavailable', {
+    transform: (value: 'unavailable' | 'offline' | undefined) => value ?? 'unavailable',
+  });
+
   readonly #document = inject(DOCUMENT);
 
   protected reload(): void {

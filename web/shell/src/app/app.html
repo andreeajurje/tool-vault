@@ -2,16 +2,36 @@
   <header class="header">
     <div class="header-inner">
       <a routerLink="/" class="logo">Tool Vault</a>
-      <nav class="nav">
-        <a routerLink="/inventory" routerLinkActive ariaCurrentWhenActive="page">
-          {{ t('nav.inventory') }}
-        </a>
-      </nav>
+      @if (session.user()) {
+        <nav class="nav">
+          <a routerLink="/inventory" routerLinkActive ariaCurrentWhenActive="page">
+            {{ t('nav.inventory') }}
+          </a>
+        </nav>
+      }
       <app-language-switch />
+      @if (session.user()) {
+        <button type="button" class="logout" [title]="t('logOut')" (click)="logOut()">
+          <svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="32"
+              d="M304 336v40a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V136a40 40 0 0 1 40-40h152c22.09 0 48 17.91 48 40v40m64 160 80-80-80-80m-192 80h256"
+            />
+          </svg>
+          <span>{{ t('logOut') }}</span>
+        </button>
+      }
     </div>
   </header>
 
   <main class="main">
+    @if (logOutError(); as error) {
+      <p class="error" role="alert">{{ errorTexts.of(error, 'errors') }}</p>
+    }
     @if (isStarting()) {
       <p>{{ t('loading') }}</p>
     }

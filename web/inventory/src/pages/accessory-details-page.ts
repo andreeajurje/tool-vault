@@ -1,12 +1,13 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LanguageService } from '@tool-vault/shared';
+import { ErrorTexts, LanguageService } from '@tool-vault/shared';
 import { compatibleTools } from '../compatibility';
 import { ConfirmDialog } from '../components/confirm-dialog';
 import { Icon } from '../components/icon';
 import { ItemImage } from '../components/item-image';
 import { ItemNotFound } from '../components/item-not-found';
+import { LoadStatus } from '../components/load-status';
 import { StockBadge } from '../components/stock-badge';
 import { InventoryService } from '../data/inventory.service';
 import { nameOf } from '../known-values';
@@ -21,6 +22,7 @@ const RESTOCK_QUANTITY = 10;
     Icon,
     ItemImage,
     ItemNotFound,
+    LoadStatus,
     RouterLink,
     StockBadge,
     TranslocoDirective,
@@ -29,7 +31,8 @@ const RESTOCK_QUANTITY = 10;
   styleUrls: ['../components/ui.css', './details-page.css'],
 })
 export class AccessoryDetailsPage {
-  readonly #inventory = inject(InventoryService);
+  protected readonly inventory = inject(InventoryService);
+  protected readonly errorTexts = inject(ErrorTexts);
   protected readonly language = inject(LanguageService);
   protected readonly restockQuantity = RESTOCK_QUANTITY;
 
@@ -37,8 +40,9 @@ export class AccessoryDetailsPage {
   readonly id = input.required<string>();
 
   protected readonly isConfirmOpen = signal(false);
+  protected readonly error = signal<unknown>(undefined);
   protected readonly accessory = computed(() =>
-    this.#inventory.accessories().find((item) => item.id === this.id()),
+    this.inventory.accessories.items().find((item) => item.id === this.id()),
   );
   protected readonly isLow = computed(() => {
     const accessory = this.accessory();
@@ -46,8 +50,12 @@ export class AccessoryDetailsPage {
   });
   protected readonly matchingTools = computed(() => {
     const accessory = this.accessory();
-    return accessory ? compatibleTools(accessory, this.#inventory.tools()) : [];
+    return accessory ? compatibleTools(accessory, this.inventory.tools.items()) : [];
   });
+
+  constructor() {
+    this.inventory.refresh();
+  }
 
   protected nameOf(value: string): string {
     return nameOf(value, this.language.current());
@@ -57,12 +65,19 @@ export class AccessoryDetailsPage {
     return [this.nameOf(tool.brand), tool.code].filter(Boolean).join(' • ');
   }
 
-  protected adjustStock(change: number): void {
-    void this.#inventory.adjustStock(this.id(), change);
+  protected async adjustStock(change: number): Promise<void> {
+    this.error.set(undefined);
+    try {
+      await this.inventory.adjustStock(this.id(), change);
+    } catch (error) {
+      this.error.set(error);
+      // The stock may have changed on another device.
+      this.inventory.refresh();
+    }
   }
 
   protected finishRestock(isConfirmed: boolean): void {
     this.isConfirmOpen.set(false);
-    if (isConfirmed) this.adjustStock(RESTOCK_QUANTITY);
+    if (isConfirmed) void this.adjustStock(RESTOCK_QUANTITY);
   }
 }

@@ -109,7 +109,7 @@
           "defaultConfiguration": "development",
           "options": {
             "port": 4200,
-            "proxyConfig": "shell/proxy.conf.json"
+            "proxyConfig": "shell/proxy.conf.mjs"
           }
         }
       }

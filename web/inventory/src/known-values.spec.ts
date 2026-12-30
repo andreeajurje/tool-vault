@@ -1,6 +1,5 @@
+import { ACCESSORIES, TOOLS } from '../testing/fixtures';
 import { compatibleTools } from './compatibility';
-import { SAMPLE_ACCESSORIES } from './data/sample-accessories';
-import { SAMPLE_TOOLS } from './data/sample-tools';
 import { nameOf, toStoredValue } from './known-values';
 
 describe('known values', () => {
@@ -19,9 +18,9 @@ describe('known values', () => {
 
 describe('compatibleTools', () => {
   const codes = (id: string) => {
-    const accessory = SAMPLE_ACCESSORIES.find((item) => item.id === id);
+    const accessory = ACCESSORIES.find((item) => item.id === id);
     if (!accessory) throw new Error(`No accessory ${id}`);
-    return compatibleTools({ ...accessory, brand: 'Other' }, SAMPLE_TOOLS).map((tool) => tool.code);
+    return compatibleTools({ ...accessory, brand: 'Other' }, TOOLS).map((tool) => tool.code);
   };
 
   it('matches the category and the battery platform', () => {
@@ -30,7 +29,7 @@ describe('compatibleTools', () => {
   });
 
   it('does not match tools without a platform and category', () => {
-    const tool = { ...SAMPLE_TOOLS[0], category: '', batteryPlatform: '' };
-    expect(compatibleTools({ ...SAMPLE_ACCESSORIES[0], brand: 'Other' }, [tool])).toEqual([]);
+    const tool = { ...TOOLS[0], category: '', batteryPlatform: '' };
+    expect(compatibleTools({ ...ACCESSORIES[0], brand: 'Other' }, [tool])).toEqual([]);
   });
 });

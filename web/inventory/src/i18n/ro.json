@@ -4,7 +4,9 @@
     "tool": "Detalii unealtă",
     "accessory": "Detalii accesoriu",
     "addTool": "Adaugă unealtă",
-    "addAccessory": "Adaugă accesoriu"
+    "addAccessory": "Adaugă accesoriu",
+    "editTool": "Modifică unealta",
+    "maintenance": "Mentenanță"
   },
   "tools": "Unelte",
   "accessories": "Accesorii",
@@ -35,7 +37,10 @@
     "noTools": "Nicio unealtă nu corespunde căutării și filtrelor alese.",
     "noAccessories": "Niciun accesoriu nu corespunde căutării și filtrelor alese.",
     "resetFilters": "Resetează filtrele",
-    "fits": "Compatibil cu: {{value}}"
+    "fits": "Compatibil cu: {{value}}",
+    "warrantyEndsToday": "Garanția pentru {{tool}} expiră astăzi!",
+    "upcomingMaintenance": "Date pentru service",
+    "maintenance": "Mentenanță ({{count}})"
   },
   "filter": {
     "tools": "Filtrează uneltele",
@@ -102,7 +107,6 @@
     "notFound": "Unealta nu a fost găsită",
     "model": "Model: {{code}}",
     "serialNumber": "Serie: {{number}}",
-    "status": { "inUse": "În folosință" },
     "overview": "Prezentare și specificații",
     "history": "Istoric",
     "warrantyAndPurchase": "Garanție și achiziție",
@@ -120,7 +124,11 @@
     "lastActivity": "Ultima utilizare",
     "compatibleAccessories": "Accesorii compatibile ({{count}})",
     "logs": "Activitate și revizii",
-    "noActivity": "Nu există încă nicio activitate înregistrată."
+    "noActivity": "Nu există încă nicio activitate înregistrată.",
+    "toolType": "Tip: {{type}}",
+    "edit": "Modifică",
+    "warrantyEnds": "Garanție până la",
+    "warrantyEnded": "Garanție expirată la"
   },
   "toolForm": {
     "title": "Adaugă o unealtă nouă",
@@ -138,7 +146,16 @@
     "categoryPlaceholder": "ex. Scule electrice",
     "battery": "Platformă acumulatori (opțional)",
     "batteryPlaceholder": "ex. 20V MAX, M18, 18V LXT",
-    "save": "Salvează unealta"
+    "save": "Salvează unealta",
+    "editTitle": "Modifică unealta",
+    "backToTool": "Înapoi la unealtă",
+    "toolType": "Tipul uneltei *",
+    "toolTypePlaceholder": "Alege tipul...",
+    "toolTypeRequired": "Alege tipul uneltei.",
+    "serialNumber": "Număr de serie",
+    "purchaseDate": "Data cumpărării",
+    "warrantyMonths": "Garanție (luni)",
+    "warrantyInvalid": "Scrie un număr întreg de luni, între 0 și 1200."
   },
   "accessoryForm": {
     "title": "Adaugă un accesoriu nou",
@@ -147,7 +164,7 @@
     "nameRequired": "Scrie numele accesoriului.",
     "category": "Categorie",
     "quantity": "Cantitate",
-    "quantityInvalid": "Scrie un număr întreg, 0 sau mai mare.",
+    "quantityInvalid": "Scrie un număr întreg, între 0 și 1.000.000.",
     "platform": "Platformă compatibilă",
     "save": "Salvează accesoriul"
   },
@@ -155,5 +172,53 @@
     "title": "Scanează codul de bare",
     "hint": "Îndreaptă camera spre codul de bare",
     "cameraError": "Camera nu poate fi folosită. Permite accesul la cameră sau scrie codul manual."
+  },
+  "loading": "Se încarcă…",
+  "saving": "Se salvează…",
+  "save": "Salvează",
+  "retry": "Încearcă din nou",
+  "invalidDate": "Alege o dată corectă.",
+  "errors": {
+    "tool": {
+      "notFound": "Unealta nu mai există."
+    },
+    "accessory": {
+      "notFound": "Accesoriul nu mai există."
+    },
+    "stock": {
+      "insufficient": "Nu mai sunt destule bucăți în stoc.",
+      "tooLarge": "Stocul ar fi prea mare."
+    }
+  },
+  "maintenance": {
+    "title": "Mentenanță",
+    "status": {
+      "available": "Disponibilă",
+      "inMaintenance": "La service"
+    },
+    "away": "La service ({{count}})",
+    "noneAway": "Nicio unealtă nu este la service.",
+    "planned": "De dus la service ({{count}})",
+    "nonePlanned": "Nicio unealtă nu este programată la service.",
+    "howTo": "Ca să trimiți o unealtă la service, deschide-o din inventar și apasă „Trimite la service”.",
+    "dropOffOn": "De dus la service: {{date}}",
+    "droppedOffOn": "Dusă la service: {{date}}",
+    "pickUpOn": "De ridicat: {{date}}",
+    "noPickUpDate": "Fără dată de ridicare",
+    "overdue": "Termen depășit",
+    "send": "Trimite la service",
+    "sendNow": "Am dus-o la service",
+    "changeDates": "Schimbă datele",
+    "cancelPlan": "Anulează programarea",
+    "bringBack": "Adu înapoi de la service",
+    "bringBackMessage": "Ai ridicat {{tool}} de la service? Unealta va fi din nou disponibilă.",
+    "bringBackConfirm": "Am ridicat-o",
+    "dialogTitle": "Trimitere la service",
+    "dropOffDate": "Data predării",
+    "pickUpDate": "Data ridicării (opțional)",
+    "plan": "Programează",
+    "plannedHint": "Unealta rămâne disponibilă până o duci la service.",
+    "dropOffInFuture": "Unealta este deja la service, deci data predării nu poate fi în viitor.",
+    "pickUpTooEarly": "Data ridicării nu poate fi înainte de data predării."
   }
 }

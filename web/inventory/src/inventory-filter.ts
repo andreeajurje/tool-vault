@@ -17,10 +17,10 @@ const normalize = (text: string) =>
     .toLowerCase()
     .trim();
 
-const matches = (selected: string | null, value?: string) =>
+const matches = (selected: string | null, value: string | null) =>
   selected === null || value === selected;
 
-const matchesSearch = (search: string, values: (string | undefined)[]) => {
+const matchesSearch = (search: string, values: (string | null)[]) => {
   const query = normalize(search);
   return !query || values.some((value) => value && normalize(value).includes(query));
 };

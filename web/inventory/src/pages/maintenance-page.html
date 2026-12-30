@@ -1,0 +1,41 @@
+<div *transloco="let t; prefix: 'inventory'" class="page">
+  <a routerLink="/inventory" class="back-link">
+    <svg appIcon="chevronBack"></svg> {{ t('tools') }}
+  </a>
+  <h1>{{ t('maintenance.title') }}</h1>
+
+  <app-load-status [collections]="[inventory.tools]" />
+  @if (inventory.tools.isLoaded()) {
+    <section class="card">
+      <h2 class="card-title">{{ t('maintenance.away', { count: away().length }) }}</h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: away(), isAway: true }" />
+      @if (away().length === 0) {
+        <p class="muted">{{ t('maintenance.noneAway') }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ t('maintenance.planned', { count: planned().length }) }}</h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: planned(), isAway: false }" />
+      @if (planned().length === 0) {
+        <p class="muted">{{ t('maintenance.nonePlanned') }}</p>
+      }
+    </section>
+    <p class="muted">{{ t('maintenance.howTo') }}</p>
+  }
+</div>
+
+<ng-template #list let-tools let-isAway="isAway">
+  <ul>
+    @for (tool of tools; track tool.id) {
+      <li [class.away]="isAway">
+        <app-item-image [src]="tool.image" class="thumbnail" />
+        <div class="details">
+          <a [routerLink]="['/inventory/tools', tool.id]">{{ tool.name }}</a>
+          <app-maintenance-dates [tool]="tool" />
+        </div>
+        <app-maintenance-actions [tool]="tool" />
+      </li>
+    }
+  </ul>
+</ng-template>

@@ -1,4 +1,5 @@
 <ng-container *transloco="let t; prefix: 'inventory'">
+  <app-load-status [collections]="[inventory.tools]" />
   @if (tool(); as tool) {
     <div class="page">
       <a routerLink="/inventory" class="back-link">
@@ -9,25 +10,39 @@
         <app-item-image [src]="tool.image" class="hero" />
         <div class="badges">
           <span class="brand-badge" [attr.data-brand]="tool.brand">{{ nameOf(tool.brand) }}</span>
-          @if (details(); as details) {
-            <span class="status">{{ t('toolDetails.status.' + details.status) }}</span>
-          }
+          <span class="status" [class.away]="isInMaintenance(tool)">
+            {{ t('maintenance.status.' + tool.maintenance.status) }}
+          </span>
         </div>
         <h1 class="title">{{ tool.name }}</h1>
         <p class="muted">
           @if (tool.code) {
             {{ t('toolDetails.model', { code: tool.code }) }}
           }
-          @if (details(); as details) {
+          @if (tool.serialNumber) {
             @if (tool.code) {
               •
             }
-            {{ t('toolDetails.serialNumber', { number: details.serialNumber }) }}
+            {{ t('toolDetails.serialNumber', { number: tool.serialNumber }) }}
           }
+        </p>
+        <p class="muted">
+          {{ t('toolDetails.toolType', { type: toolTypeName(tool.toolType) }) }}
         </p>
         @if (tool.description) {
           <p class="description">{{ tool.description }}</p>
         }
+        <a [routerLink]="['/inventory/tools', tool.id, 'edit']" class="button secondary edit">
+          {{ t('toolDetails.edit') }}
+        </a>
+      </section>
+
+      <section class="card maintenance">
+        <h2>{{ t('maintenance.title') }}</h2>
+        @if (isInMaintenance(tool) || isMaintenancePlanned(tool)) {
+          <app-maintenance-dates [tool]="tool" />
+        }
+        <app-maintenance-actions [tool]="tool" />
       </section>
 
       <div class="tabs">
@@ -46,7 +61,7 @@
             <div>
               <svg appIcon="calendar" [size]="20" style="color: #2563eb"></svg>
               <dt>{{ t('toolDetails.purchaseDate') }}</dt>
-              <dd>{{ details() ? language.date(details()!.purchaseDate) : t('notSet') }}</dd>
+              <dd>{{ tool.purchaseDate ? language.date(tool.purchaseDate) : t('notSet') }}</dd>
             </div>
             <div>
               <svg appIcon="shield" [size]="20" style="color: #16a34a"></svg>
@@ -59,6 +74,15 @@
                 }
               </dd>
             </div>
+            @if (warrantyEnd(tool); as end) {
+              <div>
+                <svg appIcon="time" [size]="20" style="color: #2563eb"></svg>
+                <dt>
+                  {{ t(end < inventory.today() ? 'toolDetails.warrantyEnded' : 'toolDetails.warrantyEnds') }}
+                </dt>
+                <dd>{{ language.date(end) }}</dd>
+              </div>
+            }
           </dl>
           @if (tool.manualUrl) {
             <a [href]="tool.manualUrl" target="_blank" rel="noreferrer" class="manual">
@@ -69,24 +93,24 @@
           }
         </section>
 
-        @if (details(); as details) {
+        @if (!isInMaintenance(tool) && activity(); as activity) {
           <section class="card">
             <h2 class="card-title">{{ t('toolDetails.assignment') }}</h2>
             <dl class="info">
               <div>
                 <svg appIcon="people" [size]="20"></svg>
                 <dt>{{ t('toolDetails.team') }}</dt>
-                <dd>{{ details.assignedTeam[language.current()] }}</dd>
+                <dd>{{ activity.assignedTeam[language.current()] }}</dd>
               </div>
               <div>
                 <svg appIcon="location" [size]="20"></svg>
                 <dt>{{ t('toolDetails.jobSite') }}</dt>
-                <dd>{{ details.currentJobSite[language.current()] }}</dd>
+                <dd>{{ activity.currentJobSite[language.current()] }}</dd>
               </div>
               <div>
                 <svg appIcon="time" [size]="20"></svg>
                 <dt>{{ t('toolDetails.lastActivity') }}</dt>
-                <dd>{{ language.hoursAgo(details.lastUsedHoursAgo) }}</dd>
+                <dd>{{ language.hoursAgo(activity.lastUsedHoursAgo) }}</dd>
               </div>
             </dl>
           </section>
@@ -99,12 +123,14 @@
                 {{ t('toolDetails.compatibleAccessories', { count: accessories.length }) }}
               </h2>
               <ul class="rows">
-                @for (item of accessories; track item.id) {
+                @for (item of accessories; track $index) {
                   <li class="row">
                     <svg appIcon="chip" [size]="20"></svg>
                     <span>
                       <strong>{{ item.name }}</strong>
-                      <span class="muted">{{ t('partNumber', { code: item.code }) }}</span>
+                      @if (item.code) {
+                        <span class="muted">{{ t('partNumber', { code: item.code }) }}</span>
+                      }
                     </span>
                   </li>
                 }
@@ -115,9 +141,9 @@
       } @else {
         <section class="card">
           <h2 class="card-title">{{ t('toolDetails.logs') }}</h2>
-          @if (details(); as details) {
+          @if (activity(); as activity) {
             <ol class="timeline">
-              @for (entry of details.history; track entry.id) {
+              @for (entry of activity.history; track entry.id) {
                 <li>
                   <span class="dot">
                     <svg [appIcon]="historyIcons[entry.type]" [size]="12"></svg>
@@ -136,7 +162,7 @@
         </section>
       }
     </div>
-  } @else {
+  } @else if (inventory.tools.isLoaded()) {
     <app-item-not-found [message]="t('toolDetails.notFound')" />
   }
 </ng-container>

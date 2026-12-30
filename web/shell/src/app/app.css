@@ -42,8 +42,40 @@
   padding: 24px 16px 48px;
 }
 
-@media (max-width: 400px) {
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #475569;
+  font-weight: 600;
+}
+
+.logout:hover {
+  background: #f1f5f9;
+}
+
+.error {
+  margin-bottom: 16px;
+  color: #b91c1c;
+}
+
+@media (max-width: 600px) {
   .header-inner {
     gap: 12px;
+  }
+
+  /* Only the icon is visible, but screen readers still read the text. */
+  .logout span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

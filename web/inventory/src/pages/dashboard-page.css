@@ -9,6 +9,41 @@
   background: #fee2e2;
   color: #991b1b;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.alert svg {
+  flex: none;
+}
+
+.alert:hover {
+  text-decoration: underline;
+}
+
+.upcoming {
+  margin-bottom: 24px;
+}
+
+.upcoming ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming li {
+  display: flex;
+  gap: 10px;
+}
+
+.upcoming svg {
+  flex: none;
+  color: #2563eb;
+}
+
+.upcoming a {
+  font-weight: 600;
 }
 
 .section-title {
@@ -44,6 +79,8 @@
 
 .inventory-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
@@ -133,6 +170,38 @@
 
 .item-card:hover {
   box-shadow: 0 4px 12px rgb(0 0 0 / 14%);
+}
+
+/* The tool can still be opened, so only its look is that of something disabled. */
+.away {
+  background: #f1f5f9;
+  box-shadow: none;
+}
+
+.away .card-image {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.away .brand,
+.away .name,
+.away .muted {
+  color: #526077;
+}
+
+.away-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #475569;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .card-image {

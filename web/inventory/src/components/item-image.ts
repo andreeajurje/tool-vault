@@ -41,8 +41,8 @@ import { Icon } from './icon';
   `,
 })
 export class ItemImage {
-  readonly src = input<string>();
+  readonly src = input<string | null>();
 
-  protected readonly failedSrc = signal<string | undefined>(undefined);
+  protected readonly failedSrc = signal<string | null | undefined>(undefined);
   protected readonly isShown = computed(() => !!this.src() && this.src() !== this.failedSrc());
 }

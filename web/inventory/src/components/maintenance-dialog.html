@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; prefix: 'inventory'">
+  <dialog #dialog appModal class="dialog" aria-labelledby="maintenance-title" (close)="closed.emit()">
+    <form class="form" [formRoot]="form">
+      <h2 id="maintenance-title">{{ t('maintenance.dialogTitle') }}</h2>
+      <p class="muted">{{ tool().name }}</p>
+
+      <div class="field">
+        <label for="drop-off">{{ t('maintenance.dropOffDate') }} *</label>
+        <input
+          id="drop-off"
+          type="date"
+          class="input"
+          [formField]="form.dropOffDate"
+          [attr.aria-invalid]="form.dropOffDate().touched() && form.dropOffDate().invalid()"
+          aria-describedby="drop-off-error drop-off-hint"
+        />
+        <span id="drop-off-error" class="error" aria-live="polite">
+          @if (form.dropOffDate().touched() && form.dropOffDate().errors()[0]; as error) {
+            {{ t(error.kind === 'inFuture' ? 'maintenance.dropOffInFuture' : 'invalidDate') }}
+          }
+        </span>
+        <span id="drop-off-hint" class="hint" aria-live="polite">
+          @if (isOnlyPlanned() && form.dropOffDate().valid()) {
+            {{ t('maintenance.plannedHint') }}
+          }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="pick-up">{{ t('maintenance.pickUpDate') }}</label>
+        <input
+          id="pick-up"
+          type="date"
+          class="input"
+          [formField]="form.pickUpDate"
+          [attr.aria-invalid]="form.pickUpDate().touched() && form.pickUpDate().invalid()"
+          aria-describedby="pick-up-error"
+        />
+        <span id="pick-up-error" class="error" aria-live="polite">
+          @if (form.pickUpDate().touched() && form.pickUpDate().errors()[0]; as error) {
+            {{ t(error.kind === 'beforeDropOff' ? 'maintenance.pickUpTooEarly' : 'invalidDate') }}
+          }
+        </span>
+      </div>
+
+      @if (error(); as error) {
+        <p class="error" role="alert">{{ errorTexts.of(error, 'inventory.errors') }}</p>
+      }
+      <div class="footer">
+        <button type="button" class="button secondary" (click)="dialog.close()">
+          {{ t('cancel') }}
+        </button>
+        <button type="submit" class="button" [attr.aria-busy]="form().submitting()">
+          {{ t(isOnlyPlanned() ? 'maintenance.plan' : 'save') }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</ng-container>

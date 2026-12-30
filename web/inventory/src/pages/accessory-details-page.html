@@ -1,4 +1,5 @@
 <ng-container *transloco="let t; prefix: 'inventory'">
+  <app-load-status [collections]="[inventory.accessories]" />
   @if (accessory(); as accessory) {
     <div class="page">
       <a routerLink="/inventory" [queryParams]="{ tab: 'accessories' }" class="back-link">
@@ -21,7 +22,7 @@
           </div>
           <div>
             <dt>{{ t('accessoryDetails.price') }}</dt>
-            <dd>{{ accessory.price === undefined ? t('notSet') : language.price(accessory.price) }}</dd>
+            <dd>{{ accessory.price === null ? t('notSet') : language.price(accessory.price) }}</dd>
           </div>
         </dl>
         @if (accessory.description) {
@@ -32,7 +33,7 @@
       <section class="card">
         <div class="stock-header">
           <h2 class="card-title">{{ t('stock.title') }}</h2>
-          @if (accessory.minStock !== undefined) {
+          @if (accessory.minStock > 0) {
             <span class="muted">
               {{
                 t(language.plural('stock.minimum', accessory.minStock), {
@@ -59,6 +60,9 @@
             <svg appIcon="add" [size]="20"></svg>
           </button>
         </div>
+        @if (error(); as error) {
+          <p class="error" role="alert">{{ errorTexts.of(error, 'inventory.errors') }}</p>
+        }
         <button
           type="button"
           class="button block"
@@ -113,7 +117,7 @@
         (closed)="finishRestock($event)"
       />
     }
-  } @else {
+  } @else if (inventory.accessories.isLoaded()) {
     <app-item-not-found
       [message]="t('accessoryDetails.notFound')"
       [backParams]="{ tab: 'accessories' }"
