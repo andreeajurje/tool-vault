@@ -46,7 +46,15 @@ final class SetupCommands {
 
   private static void generateSecrets() {
     SecureRandom random = new SecureRandom();
-    for (String name : List.of("JWT_SECRET", "POSTGRES_PASSWORD", "INVENTORY_DB_PASSWORD")) {
+    List<String> names =
+        List.of(
+            "JWT_SECRET",
+            "POSTGRES_PASSWORD",
+            "INVENTORY_DB_PASSWORD",
+            "CATALOGUE_DB_PASSWORD",
+            "QUOTING_DB_PASSWORD",
+            "INTERVENTIONS_DB_PASSWORD");
+    for (String name : names) {
       byte[] value = new byte[32];
       random.nextBytes(value);
       System.out.println(name + "=" + HexFormat.of().formatHex(value));

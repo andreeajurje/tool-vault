@@ -10,6 +10,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,7 +38,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import ro.toolvault.shared.security.JwtProperties;
 
-/** Runs the whole gateway in front of a stub that stands in for the inventory service. */
+/** Runs the whole gateway in front of stubs that stand in for the services. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class GatewayTest {
@@ -49,9 +50,9 @@ class GatewayTest {
   private static final AtomicInteger CLIENTS = new AtomicInteger();
 
   private record Received(
-      String method, String path, String body, String cookie, String authorization) {}
+      String service, String method, String path, String body, String cookie, String authorization) {}
 
-  private static HttpServer inventory;
+  private static final List<HttpServer> SERVICES = new ArrayList<>();
   private static volatile Received received;
 
   @Autowired private MockMvcTester mvc;
@@ -62,8 +63,20 @@ class GatewayTest {
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) throws IOException {
-    inventory = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-    inventory.createContext(
+    for (String name : List.of("inventory", "catalogue", "quoting", "interventions")) {
+      int port = startService(name);
+      registry.add("tool-vault.services." + name, () -> "http://127.0.0.1:" + port);
+    }
+    registry.add("tool-vault.jwt.secret", () -> SECRET);
+    registry.add("tool-vault.user.email", () -> "ana@example.com");
+    String hash = new BCryptPasswordEncoder(4).encode("right password");
+    registry.add("tool-vault.user.password-hash", () -> hash);
+  }
+
+  private static int startService(String name) throws IOException {
+    HttpServer service =
+        HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    service.createContext(
         "/",
         exchange -> {
           if (exchange.getRequestURI().getPath().endsWith("/crash")) {
@@ -73,6 +86,7 @@ class GatewayTest {
           var headers = exchange.getRequestHeaders();
           received =
               new Received(
+                  name,
                   exchange.getRequestMethod(),
                   exchange.getRequestURI().toString(),
                   new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8),
@@ -84,19 +98,14 @@ class GatewayTest {
           exchange.getResponseBody().write(answer);
           exchange.close();
         });
-    inventory.start();
-    registry.add(
-        "tool-vault.services.inventory",
-        () -> "http://127.0.0.1:" + inventory.getAddress().getPort());
-    registry.add("tool-vault.jwt.secret", () -> SECRET);
-    registry.add("tool-vault.user.email", () -> "ana@example.com");
-    String hash = new BCryptPasswordEncoder(4).encode("right password");
-    registry.add("tool-vault.user.password-hash", () -> hash);
+    service.start();
+    SERVICES.add(service);
+    return service.getAddress().getPort();
   }
 
   @AfterAll
-  static void stopInventory() {
-    inventory.stop(0);
+  static void stopServices() {
+    SERVICES.forEach(service -> service.stop(0));
   }
 
   @BeforeEach
@@ -217,9 +226,30 @@ class GatewayTest {
     assertThat(received)
         .isEqualTo(
             new Received(
-                "POST", TOOLS + "?a=1", "{\"name\":\"ș\"}", null, "Bearer " + session.getValue()));
+                "inventory",
+                "POST",
+                TOOLS + "?a=1",
+                "{\"name\":\"ș\"}",
+                null,
+                "Bearer " + session.getValue()));
     assertThat(tokens.decode(session.getValue()).getSubject())
         .isEqualTo("00000000-0000-4000-8000-000000000001");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"inventory", "catalogue", "quoting", "interventions"})
+  void forwardsEachPathToItsOwnService(String service) {
+    String path = "/api/" + service + "/records";
+    assertError(send(HttpMethod.GET, path, null, null, null), 401, "auth.required");
+    assertThat(received).isNull();
+
+    send(HttpMethod.GET, path, null, null, new Cookie(COOKIE, token(SECRET, Instant.now())));
+    assertThat(received.service()).isEqualTo(service);
+    assertThat(received.path()).isEqualTo(path);
+
+    send(HttpMethod.GET, "/api/docs/" + service, null, null, null);
+    assertThat(received.service()).isEqualTo(service);
+    assertThat(received.path()).isEqualTo("/api/docs/" + service);
   }
 
   @Test

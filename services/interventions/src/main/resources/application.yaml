@@ -1,0 +1,22 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: interventions
+  datasource:
+    url: ${INTERVENTIONS_DB_URL:jdbc:postgresql://localhost:5432/interventions}
+    username: interventions
+    password: ${INTERVENTIONS_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+springdoc:
+  api-docs:
+    path: /api/docs/interventions
+
+tool-vault:
+  jwt:
+    secret: ${JWT_SECRET:}

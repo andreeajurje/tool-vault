@@ -19,6 +19,10 @@
     <module>shared</module>
     <module>gateway</module>
     <module>inventory</module>
+    <module>catalogue</module>
+    <module>interventions</module>
+    <module>quoting</module>
+    <module>testing</module>
   </modules>
 
   <properties>
@@ -51,6 +55,12 @@
         <groupId>ro.toolvault</groupId>
         <artifactId>shared</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>ro.toolvault</groupId>
+        <artifactId>testing</artifactId>
+        <version>${project.version}</version>
+        <scope>test</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>

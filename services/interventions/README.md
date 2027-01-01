@@ -1,5 +1,3 @@
 # Interventions service
 
-Clients, repairs, replaced parts and service sheets.
-
-Not implemented yet.
+Client records. Repairs, replaced parts and service sheets are planned.

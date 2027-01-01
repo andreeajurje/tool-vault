@@ -1,5 +1,6 @@
 # Catalogue service
 
-Operations, prices, and the tools and materials each operation needs.
+Job types, their questions, and the operations with prices, tools and materials that the answers add.
 
-Not implemented yet.
+Everything is in `src/main/resources/catalogue.yaml`, which the service loads each time it starts. Its
+prices, tools and materials are placeholders.

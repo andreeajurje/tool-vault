@@ -5,6 +5,7 @@ import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouter
 import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
 import static org.springframework.web.servlet.function.RequestPredicates.path;
 
+import java.net.URI;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -21,9 +22,28 @@ class GatewayRoutes {
 
   @Bean
   RouterFunction<ServerResponse> inventoryRoute(GatewayProperties properties) {
-    return route("inventory")
-        .route(path("/api/inventory/**").or(path("/api/docs/inventory")), http())
-        .before(uri(properties.services().inventory()))
+    return routeTo("inventory", properties.services().inventory());
+  }
+
+  @Bean
+  RouterFunction<ServerResponse> catalogueRoute(GatewayProperties properties) {
+    return routeTo("catalogue", properties.services().catalogue());
+  }
+
+  @Bean
+  RouterFunction<ServerResponse> quotingRoute(GatewayProperties properties) {
+    return routeTo("quoting", properties.services().quoting());
+  }
+
+  @Bean
+  RouterFunction<ServerResponse> interventionsRoute(GatewayProperties properties) {
+    return routeTo("interventions", properties.services().interventions());
+  }
+
+  private static RouterFunction<ServerResponse> routeTo(String service, URI address) {
+    return route(service)
+        .route(path("/api/" + service + "/**").or(path("/api/docs/" + service)), http())
+        .before(uri(address))
         .before(GatewayRoutes::forwardToken)
         .build();
   }

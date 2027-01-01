@@ -1,0 +1,499 @@
+# The whole catalogue: job types, questions, operations, prices, tools and materials.
+#
+# !!! PLACEHOLDERS !!!
+# All prices, material quantities, materials and needed tools below are invented examples. Replace them
+# with real ones before sending a quote to a client. Each value to replace is marked PLACEHOLDER; when
+# you have checked one, delete its mark. To see what is left, search for "PLACEHOLDER".
+#
+# After editing, run "docker compose up --build --detach --wait" in infra/. The service checks the file
+# when it starts. If there is a mistake, "docker compose logs catalogue" says where. Quotes that exist
+# already keep their names and prices.
+#
+# How it works:
+# - Everything has a code, which other parts refer to, and a name in Romanian and in English.
+# - Units: piece, set, metre, centimetre, squareMetre, kilogram, hour.
+# - An operation has a price in RON for one unit, the tool types it needs, and the materials for ONE
+#   unit. Materials have no price of their own, so the price of the operation must cover them.
+# - A question has type "choice" or "number". Numbers need unit, min, max and decimals. A question is
+#   required unless it has "required: false". With "showWhen", it is asked only after certain choices.
+# - "adds" lists the operations that an answer adds. The quantity is 1, or "quantity" if it is given,
+#   multiplied by the numbers the user entered for the questions in "times".
+
+# The same codes and names as in web/inventory/src/tool-types.ts, where the inventory has them. A test
+# checks this.
+toolTypes:
+  - { code: hammerDrill, name: { ro: Mașină de găurit cu percuție, en: Hammer drill } }
+  - { code: rotaryHammer, name: { ro: Ciocan rotopercutor, en: Rotary hammer } }
+  - { code: impactDriver, name: { ro: Mașină de înșurubat cu impact, en: Impact driver } }
+  - { code: screwdriver, name: { ro: Set de șurubelnițe, en: Screwdriver set } }
+  - { code: angleGrinder, name: { ro: Polizor unghiular, en: Angle grinder } }
+  - { code: wallChaser, name: { ro: Mașină de canelat, en: Wall chaser } }
+  - { code: circularSaw, name: { ro: Ferăstrău circular, en: Circular saw } }
+  - { code: multiTool, name: { ro: Unealtă multifuncțională oscilantă, en: Oscillating multi-tool } }
+  - { code: crimpingTool, name: { ro: Clește de sertizat, en: Crimping tool } }
+  - { code: wireStripper, name: { ro: Clește de dezizolat, en: Wire stripper } }
+  - { code: multimeter, name: { ro: Multimetru, en: Multimeter } }
+  - { code: voltageTester, name: { ro: Tester de tensiune, en: Voltage tester } }
+  - { code: insulationTester, name: { ro: Tester de izolație, en: Insulation tester } }
+  - { code: earthTester, name: { ro: Aparat de măsurat priza de pământ, en: Earth resistance tester } }
+  - { code: laserLevel, name: { ro: Nivelă laser, en: Laser level } }
+  - { code: ladder, name: { ro: Scară, en: Ladder } }
+  - { code: vacuum, name: { ro: Aspirator, en: Vacuum cleaner } }
+
+materials: # PLACEHOLDER: the whole list
+  - { code: earthRod, unit: piece, name: { ro: "Electrod de împământare, 1,5 m", en: "Earth rod, 1.5 m" } }
+  - { code: earthClamp, unit: piece, name: { ro: Clemă pentru electrod de împământare, en: Earth rod clamp } }
+  - { code: earthConductor, unit: metre, name: { ro: "Conductor de cupru 16 mm², verde-galben", en: "Copper conductor 16 mm², green-yellow" } }
+  - { code: cable3x25, unit: metre, name: { ro: "Cablu CYY-F 3x2,5 mm²", en: "CYY-F cable 3x2.5 mm²" } }
+  - { code: flexibleConduit, unit: metre, name: { ro: Tub flexibil 20 mm, en: Flexible conduit 20 mm } }
+  - { code: gypsum, unit: kilogram, name: { ro: Ipsos, en: Gypsum plaster } }
+  - { code: socketBox, unit: piece, name: { ro: Doză de aparat, en: Socket back box } }
+  - { code: singleSocket, unit: piece, name: { ro: Priză simplă cu împământare, en: Single earthed socket } }
+  - { code: doubleSocket, unit: piece, name: { ro: Priză dublă cu împământare, en: Double earthed socket } }
+  - { code: outdoorSocket, unit: piece, name: { ro: Priză de exterior IP54, en: Outdoor socket IP54 } }
+  - { code: wireConnector, unit: piece, name: { ro: Clemă de legătură, en: Wire connector } }
+  - { code: circuitBreaker, unit: piece, name: { ro: Siguranță automată 16 A, en: Circuit breaker 16 A } }
+  - { code: rcbo, unit: piece, name: { ro: "Disjunctor diferențial 16 A, 30 mA", en: "RCBO 16 A, 30 mA" } }
+  - { code: panelLabels, unit: set, name: { ro: Etichete pentru tablou electric, en: Electrical panel labels } }
+
+operations:
+  # Walls. Drilling and chasing concrete need other tools and have other prices than BCA.
+  - code: drillWallBca
+    name: { ro: Străpungere perete din BCA, en: Drilling through a BCA wall }
+    unit: piece
+    price: 25.00 # PLACEHOLDER
+    toolTypes: [hammerDrill, vacuum] # PLACEHOLDER
+  - code: drillWallConcrete
+    name: { ro: Străpungere perete din beton, en: Drilling through a concrete wall }
+    unit: piece
+    price: 60.00 # PLACEHOLDER
+    toolTypes: [rotaryHammer, vacuum] # PLACEHOLDER
+  - code: chaseWallBca
+    name: { ro: Șlițuire perete din BCA, en: Chasing a BCA wall }
+    unit: metre
+    price: 15.00 # PLACEHOLDER
+    toolTypes: [wallChaser, vacuum] # PLACEHOLDER
+    materials:
+      - { material: gypsum, quantity: 0.5 } # PLACEHOLDER
+  - code: chaseWallConcrete
+    name: { ro: Șlițuire perete din beton, en: Chasing a concrete wall }
+    unit: metre
+    price: 40.00 # PLACEHOLDER
+    toolTypes: [wallChaser, rotaryHammer, vacuum] # PLACEHOLDER
+    materials:
+      - { material: gypsum, quantity: 0.5 } # PLACEHOLDER
+  - code: fitSocketBoxBca
+    name: { ro: Montare doză în perete din BCA, en: Fitting a back box in a BCA wall }
+    unit: piece
+    price: 20.00 # PLACEHOLDER
+    toolTypes: [hammerDrill, vacuum] # PLACEHOLDER
+    materials:
+      - { material: socketBox, quantity: 1 } # PLACEHOLDER
+      - { material: gypsum, quantity: 0.2 } # PLACEHOLDER
+  - code: fitSocketBoxConcrete
+    name: { ro: Montare doză în perete din beton, en: Fitting a back box in a concrete wall }
+    unit: piece
+    price: 45.00 # PLACEHOLDER
+    toolTypes: [rotaryHammer, vacuum] # PLACEHOLDER
+    materials:
+      - { material: socketBox, quantity: 1 } # PLACEHOLDER
+      - { material: gypsum, quantity: 0.2 } # PLACEHOLDER
+  - code: cutPanelNicheBca
+    name: { ro: Executare nișă pentru tablou în BCA, en: Cutting a panel niche in BCA }
+    unit: squareMetre
+    price: 400.00 # PLACEHOLDER
+    toolTypes: [hammerDrill, angleGrinder, vacuum] # PLACEHOLDER
+  - code: cutPanelNicheConcrete
+    name: { ro: Executare nișă pentru tablou în beton, en: Cutting a panel niche in concrete }
+    unit: squareMetre
+    price: 1200.00 # PLACEHOLDER
+    toolTypes: [rotaryHammer, angleGrinder, vacuum] # PLACEHOLDER
+
+  # Grounding
+  - code: installEarthRod
+    name: { ro: Montare electrod de împământare, en: Installing an earth rod }
+    unit: piece
+    price: 150.00 # PLACEHOLDER
+    toolTypes: [rotaryHammer] # PLACEHOLDER
+    materials:
+      - { material: earthRod, quantity: 1 } # PLACEHOLDER
+      - { material: earthClamp, quantity: 1 } # PLACEHOLDER
+  - code: replaceEarthClamp
+    name: { ro: Înlocuire clemă la electrod, en: Replacing an earth rod clamp }
+    unit: piece
+    price: 35.00 # PLACEHOLDER
+    toolTypes: [screwdriver] # PLACEHOLDER
+    materials:
+      - { material: earthClamp, quantity: 1 } # PLACEHOLDER
+  - code: digTrench
+    name: { ro: Săpare șanț, en: Digging a trench }
+    unit: metre
+    price: 45.00 # PLACEHOLDER
+  - code: layEarthConductor
+    name: { ro: Pozare conductor de împământare, en: Laying the earth conductor }
+    unit: metre
+    price: 30.00 # PLACEHOLDER
+    toolTypes: [crimpingTool, wireStripper] # PLACEHOLDER
+    materials:
+      - { material: earthConductor, quantity: 1.1 } # PLACEHOLDER
+  - code: measureEarthResistance
+    name: { ro: Măsurare rezistență priză de pământ, en: Measuring the earth resistance }
+    unit: piece
+    price: 200.00 # PLACEHOLDER
+    toolTypes: [earthTester] # PLACEHOLDER
+
+  # Sockets
+  - code: removeSocket
+    name: { ro: Demontare priză existentă, en: Removing an existing socket }
+    unit: piece
+    price: 10.00 # PLACEHOLDER
+    toolTypes: [screwdriver, voltageTester] # PLACEHOLDER
+  - code: installSingleSocket
+    name: { ro: Montare priză simplă, en: Installing a single socket }
+    unit: piece
+    price: 35.00 # PLACEHOLDER
+    toolTypes: [screwdriver, wireStripper, voltageTester] # PLACEHOLDER
+    materials:
+      - { material: singleSocket, quantity: 1 } # PLACEHOLDER
+      - { material: wireConnector, quantity: 3 } # PLACEHOLDER
+  - code: installDoubleSocket
+    name: { ro: Montare priză dublă, en: Installing a double socket }
+    unit: piece
+    price: 50.00 # PLACEHOLDER
+    toolTypes: [screwdriver, wireStripper, voltageTester] # PLACEHOLDER
+    materials:
+      - { material: doubleSocket, quantity: 1 } # PLACEHOLDER
+      - { material: wireConnector, quantity: 3 } # PLACEHOLDER
+  - code: installOutdoorSocket
+    name: { ro: Montare priză de exterior, en: Installing an outdoor socket }
+    unit: piece
+    price: 70.00 # PLACEHOLDER
+    toolTypes: [hammerDrill, screwdriver, wireStripper, voltageTester] # PLACEHOLDER
+    materials:
+      - { material: outdoorSocket, quantity: 1 } # PLACEHOLDER
+      - { material: wireConnector, quantity: 3 } # PLACEHOLDER
+  - code: layCable
+    name: { ro: Pozare cablu, en: Laying cable }
+    unit: metre
+    price: 8.50 # PLACEHOLDER
+    toolTypes: [wireStripper] # PLACEHOLDER
+    materials:
+      - { material: cable3x25, quantity: 1.1 } # PLACEHOLDER
+      - { material: flexibleConduit, quantity: 1 } # PLACEHOLDER
+  - code: addDedicatedCircuit
+    name: { ro: Adăugare circuit dedicat în tablou, en: Adding a dedicated circuit to the panel }
+    unit: piece
+    price: 180.00 # PLACEHOLDER
+    toolTypes: [screwdriver, wireStripper, crimpingTool, multimeter] # PLACEHOLDER
+    materials:
+      - { material: rcbo, quantity: 1 } # PLACEHOLDER
+
+  # Panel
+  - code: inspectPanel
+    name: { ro: Verificare tablou electric, en: Inspecting the electrical panel }
+    unit: piece
+    price: 150.00 # PLACEHOLDER
+    toolTypes: [screwdriver, voltageTester, multimeter] # PLACEHOLDER
+  - code: inspectCircuit
+    name: { ro: Verificare circuit, en: Checking a circuit }
+    unit: piece
+    price: 20.00 # PLACEHOLDER
+    toolTypes: [multimeter] # PLACEHOLDER
+  - code: testInsulation
+    name: { ro: Măsurare rezistență de izolație, en: Testing the insulation resistance }
+    unit: piece
+    price: 30.00 # PLACEHOLDER
+    toolTypes: [insulationTester] # PLACEHOLDER
+  - code: installBreaker
+    name: { ro: Montare siguranță automată, en: Installing a circuit breaker }
+    unit: piece
+    price: 60.00 # PLACEHOLDER
+    toolTypes: [screwdriver, wireStripper, crimpingTool] # PLACEHOLDER
+    materials:
+      - { material: circuitBreaker, quantity: 1 } # PLACEHOLDER
+  - code: removeBreaker
+    name: { ro: Demontare siguranță automată, en: Removing a circuit breaker }
+    unit: piece
+    price: 15.00 # PLACEHOLDER
+    toolTypes: [screwdriver] # PLACEHOLDER
+  - code: movePanel
+    name: { ro: Mutare tablou electric, en: Moving the electrical panel }
+    unit: piece
+    price: 800.00 # PLACEHOLDER
+    toolTypes: [screwdriver, wireStripper, crimpingTool, laserLevel] # PLACEHOLDER
+  - code: labelPanel
+    name: { ro: Etichetare tablou electric, en: Labelling the electrical panel }
+    unit: piece
+    price: 40.00 # PLACEHOLDER
+    materials:
+      - { material: panelLabels, quantity: 1 } # PLACEHOLDER
+
+jobTypes:
+  - code: grounding
+    name: { ro: Împământare, en: Grounding }
+    questions:
+      - code: workKind
+        name: { ro: Ce fel de lucrare este?, en: What kind of work is it? }
+        type: choice
+        choices:
+          - code: new
+            name: { ro: Priză de pământ nouă, en: New earthing system }
+            adds:
+              - { operation: installEarthRod, times: [earthRods] }
+              - { operation: measureEarthResistance }
+          - code: add
+            name: { ro: Adăugare electrozi la priza existentă, en: Add rods to the existing system }
+            adds:
+              - { operation: installEarthRod, times: [earthRods] }
+              - { operation: measureEarthResistance }
+          - code: replace
+            name: { ro: Înlocuire cleme și conductor, en: Replace the clamps and the conductor }
+            adds:
+              - { operation: replaceEarthClamp, times: [earthRods] }
+              - { operation: measureEarthResistance }
+      - code: earthRods
+        name: { ro: Câți electrozi?, en: How many earth rods? }
+        type: number
+        unit: piece
+        min: 1
+        max: 50
+        decimals: 0
+      - code: trenchLength
+        name: { ro: Lungimea șanțului, en: Trench length }
+        type: number
+        unit: metre
+        min: 0
+        max: 500
+        decimals: 1
+        showWhen: { question: workKind, choices: [new, add] }
+        adds:
+          - { operation: digTrench, times: [trenchLength] }
+      - code: conductorLength
+        name: { ro: Lungimea conductorului de împământare, en: Earth conductor length }
+        type: number
+        unit: metre
+        min: 0
+        max: 500
+        decimals: 1
+        adds:
+          - { operation: layEarthConductor, times: [conductorLength] }
+      - code: wallType
+        name: { ro: Din ce este peretele?, en: What is the wall made of? }
+        type: choice
+        choices:
+          - code: bca
+            name: { ro: BCA, en: BCA (autoclaved concrete) }
+            adds:
+              - { operation: drillWallBca, times: [wallOpenings] }
+          - code: concrete
+            name: { ro: Beton, en: Concrete }
+            adds:
+              - { operation: drillWallConcrete, times: [wallOpenings] }
+      - code: wallOpenings
+        name: { ro: Câte străpungeri prin perete?, en: How many openings through the wall? }
+        type: number
+        unit: piece
+        min: 0
+        max: 50
+        decimals: 0
+
+  - code: sockets
+    name: { ro: Prize noi, en: New sockets }
+    questions:
+      - code: workKind
+        name: { ro: Ce fel de lucrare este?, en: What kind of work is it? }
+        type: choice
+        choices:
+          - code: new
+            name: { ro: Prize noi pe un circuit nou, en: New sockets on a new circuit }
+          - code: add
+            name: { ro: Adăugare prize la un circuit existent, en: Add sockets to an existing circuit }
+          - code: change
+            name: { ro: Mutarea prizelor existente, en: Change the position of existing sockets }
+            adds:
+              - { operation: removeSocket, times: [singleSockets] }
+              - { operation: removeSocket, times: [doubleSockets] }
+              - { operation: removeSocket, times: [outdoorSockets] }
+          - code: replace
+            name: { ro: Înlocuire prize în același loc, en: Replace sockets in the same place }
+            adds:
+              - { operation: removeSocket, times: [singleSockets] }
+              - { operation: removeSocket, times: [doubleSockets] }
+              - { operation: removeSocket, times: [outdoorSockets] }
+      - code: singleSockets
+        name: { ro: Câte prize simple?, en: How many single sockets? }
+        type: number
+        unit: piece
+        min: 0
+        max: 100
+        decimals: 0
+        adds:
+          - { operation: installSingleSocket, times: [singleSockets] }
+      - code: doubleSockets
+        name: { ro: Câte prize duble?, en: How many double sockets? }
+        type: number
+        unit: piece
+        min: 0
+        max: 100
+        decimals: 0
+        adds:
+          - { operation: installDoubleSocket, times: [doubleSockets] }
+      - code: outdoorSockets
+        name: { ro: Câte prize de exterior?, en: How many outdoor sockets? }
+        type: number
+        unit: piece
+        min: 0
+        max: 100
+        decimals: 0
+        adds:
+          - { operation: installOutdoorSocket, times: [outdoorSockets] }
+      - code: dedicatedCircuits
+        name: { ro: Câte circuite dedicate?, en: How many dedicated circuits? }
+        type: number
+        unit: piece
+        min: 1
+        max: 30
+        decimals: 0
+        showWhen: { question: workKind, choices: [new] }
+        adds:
+          - { operation: addDedicatedCircuit, times: [dedicatedCircuits] }
+      - code: cableLength
+        name: { ro: Lungimea cablului, en: Cable length }
+        type: number
+        unit: metre
+        min: 0
+        max: 1000
+        decimals: 1
+        showWhen: { question: workKind, choices: [new, add, change] }
+        adds:
+          - { operation: layCable, times: [cableLength] }
+      - code: wallType
+        name: { ro: Din ce este peretele?, en: What is the wall made of? }
+        type: choice
+        showWhen: { question: workKind, choices: [new, add, change] }
+        choices:
+          - code: bca
+            name: { ro: BCA, en: BCA (autoclaved concrete) }
+            adds:
+              - { operation: fitSocketBoxBca, times: [singleSockets] }
+              - { operation: fitSocketBoxBca, quantity: 2, times: [doubleSockets] }
+              - { operation: chaseWallBca, times: [chaseLength] }
+              - { operation: drillWallBca, times: [wallOpenings] }
+          - code: concrete
+            name: { ro: Beton, en: Concrete }
+            adds:
+              - { operation: fitSocketBoxConcrete, times: [singleSockets] }
+              - { operation: fitSocketBoxConcrete, quantity: 2, times: [doubleSockets] }
+              - { operation: chaseWallConcrete, times: [chaseLength] }
+              - { operation: drillWallConcrete, times: [wallOpenings] }
+      - code: chaseLength
+        name: { ro: Lungimea șlițurilor în perete, en: Length of the wall chases }
+        type: number
+        unit: metre
+        min: 0
+        max: 500
+        decimals: 1
+        showWhen: { question: workKind, choices: [new, add, change] }
+      - code: wallOpenings
+        name: { ro: Câte străpungeri prin perete?, en: How many openings through the wall? }
+        type: number
+        unit: piece
+        min: 0
+        max: 50
+        decimals: 0
+        showWhen: { question: workKind, choices: [new, add, change] }
+
+  - code: panelInspection
+    name: { ro: Verificare tablou electric, en: Panel inspection }
+    questions:
+      - code: workKind
+        name: { ro: Ce fel de lucrare este?, en: What kind of work is it? }
+        type: choice
+        choices:
+          - code: inspect
+            name: { ro: Doar verificare, en: Inspection only }
+            adds:
+              - { operation: inspectPanel }
+          - code: add
+            name: { ro: Verificare și adăugare siguranțe, en: Inspect and add breakers }
+            adds:
+              - { operation: inspectPanel }
+              - { operation: installBreaker, times: [breakers] }
+          - code: replace
+            name: { ro: Verificare și înlocuire siguranțe, en: Inspect and replace breakers }
+            adds:
+              - { operation: inspectPanel }
+              - { operation: removeBreaker, times: [breakers] }
+              - { operation: installBreaker, times: [breakers] }
+          - code: change
+            name: { ro: Verificare și mutarea tabloului, en: Inspect and change the panel's position }
+            adds:
+              - { operation: inspectPanel }
+              - { operation: movePanel }
+      - code: circuits
+        name: { ro: Câte circuite are tabloul?, en: How many circuits does the panel have? }
+        type: number
+        unit: piece
+        min: 1
+        max: 100
+        decimals: 0
+        adds:
+          - { operation: inspectCircuit, times: [circuits] }
+      - code: insulationTest
+        name: { ro: Se măsoară rezistența de izolație?, en: Test the insulation resistance? }
+        type: choice
+        choices:
+          - code: allCircuits
+            name: { ro: "Da, la toate circuitele", en: "Yes, on all circuits" }
+            adds:
+              - { operation: testInsulation, times: [circuits] }
+          - code: none
+            name: { ro: Nu, en: "No" }
+      - code: labels
+        name: { ro: Se etichetează tabloul?, en: Label the panel? }
+        type: choice
+        choices:
+          - code: newLabels
+            name: { ro: Da, en: "Yes" }
+            adds:
+              - { operation: labelPanel }
+          - code: none
+            name: { ro: Nu, en: "No" }
+      - code: breakers
+        name: { ro: Câte siguranțe?, en: How many breakers? }
+        type: number
+        unit: piece
+        min: 1
+        max: 100
+        decimals: 0
+        showWhen: { question: workKind, choices: [add, replace] }
+      # The dimensions are in centimetres and the price is per square metre: 1 cm² is 0.0001 m²
+      - code: nicheWidth
+        name: { ro: Lățimea nișei pentru tablou, en: Width of the panel niche }
+        type: number
+        unit: centimetre
+        min: 10
+        max: 200
+        decimals: 0
+        showWhen: { question: workKind, choices: [change] }
+      - code: nicheHeight
+        name: { ro: Înălțimea nișei pentru tablou, en: Height of the panel niche }
+        type: number
+        unit: centimetre
+        min: 10
+        max: 200
+        decimals: 0
+        showWhen: { question: workKind, choices: [change] }
+      - code: wallType
+        name: { ro: Din ce este peretele?, en: What is the wall made of? }
+        type: choice
+        showWhen: { question: workKind, choices: [change] }
+        choices:
+          - code: bca
+            name: { ro: BCA, en: BCA (autoclaved concrete) }
+            adds:
+              - { operation: cutPanelNicheBca, quantity: 0.0001, times: [nicheWidth, nicheHeight] }
+          - code: concrete
+            name: { ro: Beton, en: Concrete }
+            adds:
+              - { operation: cutPanelNicheConcrete, quantity: 0.0001, times: [nicheWidth, nicheHeight] }

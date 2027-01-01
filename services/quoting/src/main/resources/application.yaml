@@ -1,0 +1,35 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: quoting
+  http:
+    clients:
+      # Saving a quote asks three services in turn. Even if all are slow, that must take less than the
+      # 10 seconds the gateway waits.
+      connect-timeout: 1s
+      read-timeout: 2s
+  datasource:
+    url: ${QUOTING_DB_URL:jdbc:postgresql://localhost:5432/quoting}
+    username: quoting
+    password: ${QUOTING_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      # Loads the details of many records with few queries
+      hibernate.default_batch_fetch_size: 100
+
+springdoc:
+  api-docs:
+    path: /api/docs/quoting
+
+tool-vault:
+  jwt:
+    secret: ${JWT_SECRET:}
+  services:
+    catalogue: ${CATALOGUE_URL:http://localhost:8082}
+    interventions: ${INTERVENTIONS_URL:http://localhost:8084}
+    inventory: ${INVENTORY_URL:http://localhost:8081}
