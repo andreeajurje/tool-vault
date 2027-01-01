@@ -67,9 +67,29 @@ and the browser keeps the session cookie for the other requests.
 
 | Command | What it does |
 |---|---|
-| `docker compose logs gateway inventory` | Shows the logs. If a service doesn't start, a wrong value in `.env` is reported here |
+| `docker compose logs` | Shows the logs. Add service names, such as `gateway quoting`, to see only theirs. If a service doesn't start, a wrong value in `.env` is reported here |
 | `docker compose down` | Stops everything and keeps the data |
 | `docker compose down --volumes` | Stops everything and **deletes the data**. Needed to change a database password |
+
+### When a new version adds a service
+
+An `.env` and a database from an older version don't have the passwords and databases of new services.
+To add them and keep your data, run these in `infra/`:
+
+1. `docker compose run --rm --build --no-deps gateway generate-secrets`. Copy **only the lines that are
+   missing** from your `.env`. Changing the ones you have would lock the app out of the database.
+2. `docker compose up --detach --wait postgres`
+3. `docker compose exec postgres sh docker-entrypoint-initdb.d/create-databases.sh`
+4. `docker compose up --build --detach --wait`
+
+### Edit the catalogue
+
+Job types, questions, operations, prices, tools and materials are all in one file:
+`services/catalogue/src/main/resources/catalogue.yaml`. **The prices, tools and materials in it are
+invented placeholders.** Each one to replace is marked `PLACEHOLDER`. The top of the file explains the
+format and how to load your changes.
+
+### Run the tests
 
 To run the backend tests, start Docker Desktop and have Java 17. In `services/`, run
 `.\mvnw.cmd verify` on Windows, or `sh mvnw verify` on Linux and macOS.
@@ -114,8 +134,29 @@ To run the backend tests, start Docker Desktop and have Java 17. In `services/`,
 | Module in `services/` | What it does |
 |---|---|
 | `shared` | Token verification, the error format and API docs settings |
-| `gateway` | Login, and forwarding `/api/inventory` to the inventory service |
+| `testing` | What the tests of every service have in common |
+| `gateway` | Login, and forwarding `/api/<service>` to the other services |
 | `inventory` | Tools, maintenance, accessories and stock |
+| `catalogue` | Job types, their questions, and operations with prices, tools and materials |
+| `interventions` | Client records. Repairs are planned |
+| `quoting` | Quotes, projects and additions |
+
+### How a quote is calculated
+
+- `GET /api/catalogue/job-types/{code}` returns the questions of a job type. `POST /api/quoting/quotes`
+  takes the client, the job type and the answers, and saves a draft with its operations, total in RON,
+  tools and materials.
+- An answer adds operations. A quantity is fixed or comes from the numbers the user entered. The same
+  operation, tool or material is listed once, with its quantities added up.
+- Quantities have three decimals and amounts two, rounded half up. The total is the sum of the rounded
+  amounts. Materials are rounded up, and to whole numbers when they are sold by the piece.
+- A quote copies the names, prices and client details it uses, so later changes don't affect it. Saving
+  a draft again calculates it with the current prices.
+- Accepting a draft creates a project, and the quote can't change any more. Extra work is a separate
+  addition with its own date and the prices of that moment.
+- Whether a tool is available, in maintenance or missing is looked up each time a quote is opened.
+- If the catalogue or the interventions service is down, a quote that needs it isn't saved and the error
+  is `service.unavailable`. If the inventory is down, everything works but tools are `unknown`.
 
 ## Languages
 
@@ -138,11 +179,12 @@ web/                  Angular web app, split into micro frontends
   interventions/      Clients and repairs (planned)
 services/             Backend microservices
   shared/             Code used by the gateway and the services
+  testing/            Code used by the tests of the services
   gateway/            Login and secured REST API. Live notifications are planned
   inventory/          Tools, stock and maintenance
-  catalogue/          Operations, prices, required tools and materials (planned)
-  quoting/            Quotes, projects and later additions (planned)
-  interventions/      Clients, repairs and service sheets (planned)
+  catalogue/          Job types, operations, prices, required tools and materials
+  quoting/            Quotes, projects and later additions
+  interventions/      Clients. Repairs and service sheets are planned
   notifications/      Maintenance, warranty and stock alerts (planned)
 functions/            FaaS jobs (planned)
 infra/                Docker Compose and PostgreSQL. nginx, Redis, RabbitMQ and Kafka are planned

@@ -19,6 +19,12 @@ springdoc:
         url: /api/docs/gateway
       - name: inventory
         url: /api/docs/inventory
+      - name: catalogue
+        url: /api/docs/catalogue
+      - name: quoting
+        url: /api/docs/quoting
+      - name: interventions
+        url: /api/docs/interventions
 
 tool-vault:
   jwt:
@@ -36,3 +42,6 @@ tool-vault:
     window: 1m
   services:
     inventory: ${INVENTORY_URL:http://localhost:8081}
+    catalogue: ${CATALOGUE_URL:http://localhost:8082}
+    quoting: ${QUOTING_URL:http://localhost:8083}
+    interventions: ${INTERVENTIONS_URL:http://localhost:8084}

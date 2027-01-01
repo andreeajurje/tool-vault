@@ -8,6 +8,9 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD}
+      QUOTING_DB_PASSWORD: ${QUOTING_DB_PASSWORD}
+      INTERVENTIONS_DB_PASSWORD: ${INTERVENTIONS_DB_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./postgres/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
@@ -39,6 +42,66 @@ services:
       retries: 5
       start_period: 90s
 
+  catalogue:
+    build:
+      context: ../services
+      args:
+        SERVICE: catalogue
+    environment:
+      CATALOGUE_DB_URL: jdbc:postgresql://postgres:5432/catalogue
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 90s
+
+  interventions:
+    build:
+      context: ../services
+      args:
+        SERVICE: interventions
+    environment:
+      INTERVENTIONS_DB_URL: jdbc:postgresql://postgres:5432/interventions
+      INTERVENTIONS_DB_PASSWORD: ${INTERVENTIONS_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 90s
+
+  quoting:
+    build:
+      context: ../services
+      args:
+        SERVICE: quoting
+    environment:
+      QUOTING_DB_URL: jdbc:postgresql://postgres:5432/quoting
+      QUOTING_DB_PASSWORD: ${QUOTING_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CATALOGUE_URL: http://catalogue:8082
+      INTERVENTIONS_URL: http://interventions:8084
+      INVENTORY_URL: http://inventory:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 90s
+
   gateway:
     build:
       context: ../services
@@ -46,6 +109,9 @@ services:
         SERVICE: gateway
     environment:
       INVENTORY_URL: http://inventory:8081
+      CATALOGUE_URL: http://catalogue:8082
+      QUOTING_URL: http://quoting:8083
+      INTERVENTIONS_URL: http://interventions:8084
       JWT_SECRET: ${JWT_SECRET}
       USER_EMAIL: ${USER_EMAIL}
       USER_PASSWORD_HASH: ${USER_PASSWORD_HASH}

@@ -22,7 +22,7 @@ public record GatewayProperties(
     @NotNull @Valid Session session,
     @NotEmpty Set<@NotBlank String> allowedOrigins,
     @NotNull @Valid LoginLimit loginLimit,
-    @NotNull Services services) {
+    @NotNull @Valid Services services) {
 
   public record User(
       @NotBlank String id,
@@ -43,7 +43,11 @@ public record GatewayProperties(
 
   public record LoginLimit(@Positive int attempts, @NotNull Duration window) {}
 
-  public record Services(@NotNull URI inventory) {}
+  public record Services(
+      @NotNull URI inventory,
+      @NotNull URI catalogue,
+      @NotNull URI quoting,
+      @NotNull URI interventions) {}
 
   /** Cookies are sent only over HTTPS once the app is available over HTTPS. */
   public boolean secureCookies() {

@@ -21,9 +21,12 @@ public class ApiException extends RuntimeException {
 
   /** For rules that annotations can't express, such as comparing two fields. */
   public static ApiException invalidField(String field, String code) {
+    return invalidFields(List.of(new ApiError.Field(field, code)));
+  }
+
+  public static ApiException invalidFields(List<ApiError.Field> fields) {
     return new ApiException(
-        HttpStatus.BAD_REQUEST,
-        new ApiError(ErrorCodes.VALIDATION_FAILED, List.of(new ApiError.Field(field, code))));
+        HttpStatus.BAD_REQUEST, new ApiError(ErrorCodes.VALIDATION_FAILED, fields));
   }
 
   public HttpStatus status() {
